@@ -347,7 +347,7 @@
     },
     "packages/upload": {
       "name": "@qingwu-ui/upload",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "dependencies": {
         "@qingwu-ui/button": "^1.0.0",
       },

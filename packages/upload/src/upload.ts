@@ -102,6 +102,22 @@ function el(tag: string, cls?: string, html?: string): HTMLElement {
   return n;
 }
 
+async function checkImageAspectRatio(
+  src: string,
+  [width, height]: NonNullable<UploadOptions["imageAspectRatio"]>,
+): Promise<string | null> {
+  const image = new Image();
+  image.src = src;
+  try {
+    await image.decode();
+  } catch {
+    return "无法读取图片尺寸";
+  }
+  if (!image.naturalWidth || !image.naturalHeight) return "无法读取图片尺寸";
+  if (image.naturalWidth * height === image.naturalHeight * width) return null;
+  return `图片宽高比须为 ${width}:${height}（当前尺寸 ${image.naturalWidth} × ${image.naturalHeight}）`;
+}
+
 function formatBytes(bytes: number): string {
   if (bytes < 1024) return `${bytes} B`;
   if (bytes < 1024 * 1024) return `${(bytes / 1024).toFixed(1)} KB`;
@@ -281,6 +297,7 @@ export class ImageUpload {
   >;
   /** 生效的 accept：显式 accept > supportedFormats 映射 > ["image/*"] */
   private readonly accept: string[];
+  private readonly imageAspectRatio: UploadOptions["imageAspectRatio"];
   private url?: string;
   private headers: Record<string, string>;
   private uploadFn?: (file: File, onProgress: (p: number) => void) => Promise<void>;
@@ -349,6 +366,7 @@ export class ImageUpload {
         : ["image/*"];
     this.url = opts.url;
     this.headers = opts.headers ?? {};
+    this.imageAspectRatio = opts.imageAspectRatio;
     this.uploadFn = opts.uploadFn;
     this.onStart = opts.onStart;
     this.onProgress = opts.onProgress;
@@ -356,7 +374,7 @@ export class ImageUpload {
     this.onError = opts.onError;
     this.onChange = opts.onChange;
 
-    this.build();
+    this.build(opts.dropzoneStyle);
     this.bind();
     root.append(this.el);
 
@@ -446,7 +464,7 @@ export class ImageUpload {
     void persistWriteAll(strategy, entries);
   }
 
-  private build(): void {
+  private build(dropzoneStyle: UploadOptions["dropzoneStyle"]): void {
     this.el = el("div", "qw-upload");
 
     this.input = document.createElement("input");
@@ -466,6 +484,16 @@ export class ImageUpload {
       this.el.append(this.btn.el, this.input);
     } else {
       this.dropzone = el("div", "qw-upload-dropzone");
+      for (const viewport of ["desktop", "mobile"] as const) {
+        const style = dropzoneStyle?.[viewport];
+        if (style?.border) {
+          this.dropzone.style.setProperty(`--qw-upload-${viewport}-border`, style.border);
+        }
+        if (style?.aspectRatio) {
+          this.dropzone.style.setProperty(`--qw-upload-${viewport}-ratio`, style.aspectRatio);
+          this.dropzone.style.setProperty(`--qw-upload-${viewport}-preview-min-height`, "0px");
+        }
+      }
       this.dropzone.setAttribute("role", "button");
       this.dropzone.setAttribute("tabindex", "0");
       this.dropzone.setAttribute("aria-label", "选择或拖拽图片上传");
@@ -619,6 +647,13 @@ export class ImageUpload {
     if (rejected > 0) this.setHint(`${rejected} 个文件被拒绝：类型/大小不符或已达数量上限`);
   }
 
+  private rejectImage(file: File, preview: string, error: string, originalUrl?: string): void {
+    URL.revokeObjectURL(preview);
+    this.previewUrls.delete(preview);
+    if (originalUrl) this.pushErrorItem(file.name, error, originalUrl);
+    else this.setHint(`${file.name} 被拒绝：${error}`);
+  }
+
   /** 压缩 → 生成上传项 → 开始上传；meta 为 URL 导入的溯源信息 */
   private async ingest(
     file: File,
@@ -626,6 +661,14 @@ export class ImageUpload {
   ): Promise<UploadItem[]> {
     const preview = URL.createObjectURL(file);
     this.previewUrls.add(preview);
+    if (this.imageAspectRatio) {
+      const error = await checkImageAspectRatio(preview, this.imageAspectRatio);
+      if (!this.previewUrls.has(preview)) return [];
+      if (error) {
+        this.rejectImage(file, preview, error, meta?.originalUrl);
+        return [];
+      }
+    }
     const name = file.name;
     const originalSize = file.size;
     const pending: UploadItem[] = [];
@@ -698,6 +741,16 @@ export class ImageUpload {
       }
     }
 
+    if (!this.previewUrls.has(preview)) return [];
+    // 尺寸校验是异步的，入队时重新确认还有空位。
+    if (
+      this.imageAspectRatio &&
+      this.opts.maxCount > 0 &&
+      this.items.length >= this.opts.maxCount
+    ) {
+      this.rejectImage(file, preview, "已达数量上限", meta?.originalUrl);
+      return [];
+    }
     this.items.push(...pending);
     this.renderList();
     this.emitChange();

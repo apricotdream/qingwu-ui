@@ -45,9 +45,20 @@ export type UploadFn = (file: File, onProgress: (percent: number) => void) => Pr
 
 export type UploadTrigger = "dropzone" | "button";
 
+export interface UploadDropzoneStyle {
+  /** CSS border 值，例如 "1px solid #c9d2da" 或 "none" */
+  border?: string;
+  /** 上传框宽高比，例如 "16 / 9" */
+  aspectRatio?: string;
+}
+
 export interface UploadOptions {
   /** 大拖拽区（默认）或小按钮 */
   trigger?: UploadTrigger;
+  /** 上传框样式：视口宽度不超过 48rem 时用 mobile，其余用 desktop */
+  dropzoneStyle?: { mobile?: UploadDropzoneStyle; desktop?: UploadDropzoneStyle };
+  /** 原图必须匹配的宽高比 [宽, 高]，例如 [16, 9]；省略则不校验 */
+  imageAspectRatio?: readonly [width: number, height: number];
   /** 接受类型，默认 ["image/*"] */
   accept?: string[];
   /** 格式白名单（无点扩展名）；显式传 accept 时以 accept 为准 */

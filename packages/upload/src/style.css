@@ -15,12 +15,18 @@
 /* ---- 拖拽区 ---- */
 
 .qw-upload-dropzone {
+  --qw-upload-dropzone-border: var(--qw-upload-desktop-border, 2px dashed #c9d2da);
+  --qw-upload-dropzone-ratio: var(--qw-upload-desktop-ratio, auto);
+  --qw-upload-dropzone-preview-min-height: var(--qw-upload-desktop-preview-min-height, 12.5rem);
+
+  box-sizing: border-box;
+  aspect-ratio: var(--qw-upload-dropzone-ratio);
   display: flex;
   flex-direction: column;
   align-items: center;
   gap: var(--qw-space-1);
   padding: 1.75rem var(--qw-space-4);
-  border: 2px dashed #c9d2da;
+  border: var(--qw-upload-dropzone-border);
   border-radius: var(--qw-radius-lg);
   background: #f8fafc;
   cursor: pointer;
@@ -29,6 +35,19 @@
     border-color 0.2s,
     background 0.2s;
   outline: none;
+}
+
+@media (max-width: 48rem) {
+  .qw-upload-dropzone {
+    --qw-upload-dropzone-border: var(--qw-upload-mobile-border, 2px dashed #c9d2da);
+    --qw-upload-dropzone-ratio: var(--qw-upload-mobile-ratio, auto);
+    --qw-upload-dropzone-preview-min-height: var(--qw-upload-mobile-preview-min-height, 12.5rem);
+  }
+}
+
+.qw-upload-dropzone:focus-visible {
+  outline: 2px solid #2ba8fb;
+  outline-offset: 2px;
 }
 
 .qw-upload-dropzone:hover,
@@ -339,7 +358,7 @@
   cursor: pointer;
   padding: 0;
   /* 大图绝对定位不撑高容器，需显式给高度 */
-  min-height: 12.5rem;
+  min-height: var(--qw-upload-dropzone-preview-min-height);
 }
 .qw-upload-dropzone.is-preview .qw-upload-dropzone-preview {
   position: absolute;

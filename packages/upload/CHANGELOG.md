@@ -1,5 +1,12 @@
 # @qingwu-ui/upload
 
+## 1.1.0
+
+### Minor Changes
+
+- 新增 `dropzoneStyle`，通过 `mobile` 和 `desktop` 分别设置上传框的 `border` 和 `aspectRatio`。单图预览沿用同一上传框的宽高比。
+- 新增 `imageAspectRatio`，按 `[宽, 高]` 在压缩和上传前校验原图宽高比，覆盖本地选图、拖拽和 URL 导入。
+
 ## 1.0.0
 
 ### 首个稳定版（GA）
