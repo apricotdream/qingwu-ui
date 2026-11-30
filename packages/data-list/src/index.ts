@@ -54,6 +54,8 @@ export interface ListColumn<T> {
   onEdit?: (row: T, value: string) => void;
 }
 
+type DisplayColumn<T> = ListColumn<T> & { kind?: "checkbox" | "rowNumber" };
+
 export interface ListActionContext<T> extends ListPage, ListSelection<T> {
   pageRows: T[];
   rows: readonly T[];
@@ -98,6 +100,10 @@ export interface ListOptions<T> {
         scope?: SelectionScope;
         onChange?: (selection: ListSelection<T>) => void;
       };
+  /** 显示从 1 开始、跨页连续的序号列，默认关闭。 */
+  showRowNumber?: boolean;
+  /** 选择功能启用时显示复选框列，默认开启。 */
+  showCheckbox?: boolean;
   striped?: boolean;
   fixedColumns?: boolean;
   maxWidth?: number;
@@ -141,7 +147,7 @@ export class DataList<T> {
   #loadMore: HTMLButtonElement;
   #headerCheck?: HTMLInputElement;
   #selectionButtons: HTMLButtonElement[] = [];
-  #rowChecks: { row: HTMLTableRowElement; check: HTMLInputElement; key: RowKey }[] = [];
+  #selectableRows: { row: HTMLTableRowElement; check?: HTMLInputElement; key: RowKey }[] = [];
 
   constructor(
     root: HTMLElement,
@@ -352,21 +358,32 @@ export class DataList<T> {
   #loadNextPage() {
     if (this.#page >= this.#getPageCount()) return;
     this.#page++;
-    this.#renderRows(this.#getPageRows());
+    this.#renderRows(this.#getPageRows(), this.#pageOffset);
     this.#renderSelection();
     this.#renderPagination();
     this.#notifyPage();
   }
 
-  #getColumns(): ListColumn<T>[] {
+  #getColumns(): DisplayColumn<T>[] {
     const columns = this.options.columns;
-    const displayed = [
+    const displayed: DisplayColumn<T>[] = [
       ...columns.filter((column) => column.fixed === "left"),
       ...columns.filter((column) => !column.fixed),
       ...columns.filter((column) => column.fixed === "right"),
     ];
-    if (this.options.selection !== false) {
+    if (this.options.showRowNumber) {
       displayed.unshift({
+        kind: "rowNumber",
+        label: "序号",
+        width: 64,
+        fixed: "left",
+        className: "qw-list-row-number",
+        render: () => "",
+      });
+    }
+    if (this.options.selection !== false && this.options.showCheckbox !== false) {
+      displayed.unshift({
+        kind: "checkbox",
         label: "选择",
         width: 48,
         fixed: "left",
@@ -399,7 +416,7 @@ export class DataList<T> {
     return displayed;
   }
 
-  #columns: ListColumn<T>[] = [];
+  #columns: DisplayColumn<T>[] = [];
 
   #styleCell(cell: HTMLTableCellElement, column: ListColumn<T>, index: number) {
     if (column.className) cell.className = column.className;
@@ -426,7 +443,7 @@ export class DataList<T> {
       const cell = document.createElement("th");
       cell.scope = "col";
       this.#styleCell(cell, column, index);
-      if (index === 0 && this.options.selection !== false) {
+      if (column.kind === "checkbox") {
         this.#headerCheck = document.createElement("input");
         this.#headerCheck.type = "checkbox";
         this.#headerCheck.addEventListener("change", () => this.#toggleScope());
@@ -438,9 +455,13 @@ export class DataList<T> {
     }
   }
 
+  get #pageOffset() {
+    return (this.#page - 1) * this.#pageSize;
+  }
+
   #getPageRows() {
     if (this.options.pagination === false) return this.#rows.slice();
-    return this.#rows.slice((this.#page - 1) * this.#pageSize, this.#page * this.#pageSize);
+    return this.#rows.slice(this.#pageOffset, this.#pageOffset + this.#pageSize);
   }
 
   #scopeRows() {
@@ -502,9 +523,10 @@ export class DataList<T> {
     this.#count.toggleAttribute("data-active", count > 0);
     this.#clear.disabled = !count;
     for (const button of this.#selectionButtons) button.disabled = !count;
-    for (const { row, check, key } of this.#rowChecks) {
-      check.checked = this.#selected.has(key);
-      row.toggleAttribute("data-selected", check.checked);
+    for (const { row, check, key } of this.#selectableRows) {
+      const selected = this.#selected.has(key);
+      if (check) check.checked = selected;
+      row.toggleAttribute("data-selected", selected);
     }
     if (this.#headerCheck) {
       const keys = this.#scopeRows().map(this.options.rowKey);
@@ -523,8 +545,12 @@ export class DataList<T> {
     const scrollTop = this.#scroll.scrollTop;
     this.#body.replaceChildren();
     this.#hideTooltip();
-    this.#rowChecks = [];
-    this.#renderRows(this.#mode === "scroll" ? this.#getLoadedRows() : this.#getPageRows());
+    this.#selectableRows = [];
+    const scrolling = this.#mode === "scroll";
+    this.#renderRows(
+      scrolling ? this.#getLoadedRows() : this.#getPageRows(),
+      scrolling ? 0 : this.#pageOffset,
+    );
     if (!this.#rows.length) {
       const cell = this.#body.insertRow().insertCell();
       cell.colSpan = this.#columns.length;
@@ -538,14 +564,15 @@ export class DataList<T> {
     this.#renderPagination();
   }
 
-  #renderRows(records: readonly T[]) {
-    for (const record of records) {
+  #renderRows(records: readonly T[], offset: number) {
+    for (const [rowIndex, record] of records.entries()) {
       const row = this.#body.insertRow();
       const key = this.options.rowKey(record);
+      let checkbox: HTMLInputElement | undefined;
       for (const [index, column] of this.#columns.entries()) {
         const cell = row.insertCell();
         this.#styleCell(cell, column, index);
-        if (index === 0 && this.options.selection !== false) {
+        if (column.kind === "checkbox") {
           const check = document.createElement("input");
           check.type = "checkbox";
           check.setAttribute("aria-label", `选择 ${this.options.rowLabel(record)}`);
@@ -554,13 +581,18 @@ export class DataList<T> {
             else this.#selected.delete(key);
             this.#selectionChanged();
           });
-          this.#rowChecks.push({ row, check, key });
+          checkbox = check;
           cell.append(check);
+        } else if (column.kind === "rowNumber") {
+          cell.textContent = String(offset + rowIndex + 1);
         } else {
           const content = column.render(record);
           if (typeof content === "string") this.#renderText(cell, column, record, content);
           else cell.append(content);
         }
+      }
+      if (this.options.selection !== false) {
+        this.#selectableRows.push({ row, check: checkbox, key });
       }
     }
   }

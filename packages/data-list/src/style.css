@@ -197,7 +197,8 @@
   --qw-list-row-bg: var(--qw-list-selected);
 }
 
-.qw-list .qw-list-row-select {
+.qw-list .qw-list-row-select,
+.qw-list .qw-list-row-number {
   text-align: center;
   padding: 0;
 }

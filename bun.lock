@@ -222,7 +222,7 @@
     },
     "packages/data-list": {
       "name": "@qingwu-ui/data-list",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "dependencies": {
         "@qingwu-ui/button": "^1.0.0",
         "@qingwu-ui/select": "^1.0.1",

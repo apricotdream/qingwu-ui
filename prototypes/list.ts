@@ -191,6 +191,7 @@ const list: DataList<RecordRow> = new DataList(requireElement("#record-list"), {
   rowLabel: (row) => row.name,
   ariaLabel: "记录列表",
   maxWidth: 1120,
+  showRowNumber: true,
   pagination: {
     page: 1,
     pageSize: 10,
