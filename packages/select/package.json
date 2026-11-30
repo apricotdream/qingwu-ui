@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/select",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "青梧 UI 下拉选择 —— 单选、手风琴错展开合动画、禁用项、零依赖",
   "type": "module",
   "license": "Apache-2.0",

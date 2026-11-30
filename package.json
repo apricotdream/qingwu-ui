@@ -27,7 +27,7 @@
     "npmmirror-sync": "bun tooling/npmmirror-sync/index.ts",
     "npmmirror-check": "bun tooling/npmmirror-sync/index.ts --check",
     "release": "turbo build --filter='./packages/**' && bun run publish-check",
-    "build:prototypes": "bun build prototypes/calendar-memo.ts prototypes/editor-superscript-note.ts prototypes/loading.ts prototypes/modal.ts prototypes/tiptop.ts --target browser --format iife --outdir prototypes/dist",
+    "build:prototypes": "turbo build --filter=@qingwu-ui/button --filter=@qingwu-ui/select && bun build prototypes/calendar-memo.ts prototypes/editor-superscript-note.ts prototypes/list.ts prototypes/loading.ts prototypes/modal.ts prototypes/tiptop.ts --target browser --format iife --outdir prototypes/dist",
     "serve": "bun run build:prototypes && bun run serve.ts",
     "push:all": "git push origin HEAD && git push github HEAD"
   },

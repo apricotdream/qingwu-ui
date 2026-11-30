@@ -220,6 +220,19 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/data-list": {
+      "name": "@qingwu-ui/data-list",
+      "version": "0.1.0",
+      "dependencies": {
+        "@qingwu-ui/button": "^1.0.0",
+        "@qingwu-ui/select": "^1.0.1",
+      },
+      "devDependencies": {
+        "@qingwu-ui/tsconfig": "workspace:*",
+        "tsdown": "^0.22.14",
+        "typescript": "^7.0.2",
+      },
+    },
     "packages/flowchart": {
       "name": "@qingwu-ui/flowchart",
       "version": "0.1.0-beta.0",
@@ -299,7 +312,7 @@
     },
     "packages/select": {
       "name": "@qingwu-ui/select",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -705,6 +718,8 @@
     "@qingwu-ui/carousel": ["@qingwu-ui/carousel@workspace:packages/carousel"],
 
     "@qingwu-ui/confirm": ["@qingwu-ui/confirm@workspace:packages/confirm"],
+
+    "@qingwu-ui/data-list": ["@qingwu-ui/data-list@workspace:packages/data-list"],
 
     "@qingwu-ui/flowchart": ["@qingwu-ui/flowchart@workspace:packages/flowchart"],
 

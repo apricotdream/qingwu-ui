@@ -2,7 +2,11 @@
   "extends": "../tooling/tsconfig/base.json",
   "compilerOptions": {
     "lib": ["ESNext", "DOM", "DOM.Iterable"],
-    "types": []
+    "types": [],
+    "paths": {
+      "@qingwu-ui/button": ["../packages/button/src/index.ts"],
+      "@qingwu-ui/select": ["../packages/select/src/index.ts"]
+    }
   },
   "include": ["*.ts"]
 }

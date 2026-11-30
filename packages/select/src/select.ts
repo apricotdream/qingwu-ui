@@ -132,6 +132,7 @@ export class Select {
     this.panel.id = `qsel-panel-${++UID}`;
     this.panel.setAttribute("role", "listbox");
     this.panel.setAttribute("aria-label", ariaLabel);
+    this.trigger.setAttribute("aria-controls", this.panel.id);
     this.list = el("ul", "qsel-list") as HTMLUListElement;
     this.panel.append(this.list);
 
@@ -177,7 +178,7 @@ export class Select {
     this.options.forEach((opt, i) => {
       const li = el("li", "qsel-opt");
       li.dataset.index = String(i);
-      li.id = `qsel-opt-${i}`;
+      li.id = `${this.panel.id}-opt-${i}`;
       li.setAttribute("role", "option");
       li.setAttribute("aria-selected", String(opt.value === this.displayValue));
       if (opt.disabled) {

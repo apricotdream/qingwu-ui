@@ -1,0 +1,119 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>数据列表 · 青梧 UI</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <link rel="stylesheet" href="../packages/tokens/src/tokens.css">
+  <link rel="stylesheet" href="../packages/button/src/style.css">
+  <link rel="stylesheet" href="../packages/select/src/style.css">
+  <link rel="stylesheet" href="../packages/modal/src/style.css">
+  <link rel="stylesheet" href="../packages/confirm/src/style.css">
+  <link rel="stylesheet" href="../packages/data-list/src/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --page: #f3f5f1;
+      --surface: #fff;
+      --ink: #1d302b;
+      --muted: #53675e;
+      --line: #dbe4dc;
+      --accent: #176b55;
+      background: var(--page);
+      color: var(--ink);
+      font-family: "Instrument Sans", "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; font-size: var(--qw-text-md); line-height: 1.5; }
+    h1, h2, p, dl, dd { margin: 0; }
+    button, select, input { font: inherit; color: inherit; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .frame { width: min(1120px, 100% - 48px); margin-inline: auto; }
+    .site-header { border-bottom: 1px solid var(--line); background: var(--surface); }
+    .site-header .frame { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+    .brand { font-size: 15px; font-weight: 700; }
+    .site-section { margin-inline-start: auto; color: var(--muted); font-size: var(--qw-text-sm); }
+    main { padding-block: 38px 32px; }
+    .page-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    h1 { font-size: 30px; line-height: 1.25; letter-spacing: -.025em; }
+    .mode-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--muted); }
+    .intro { color: var(--muted); margin-block: 8px 22px; }
+    .name-cell { font-weight: 650; }
+    .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
+    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #75857d; }
+    .status[data-enabled] { color: var(--accent); }
+    .status[data-enabled]::before { background: var(--accent); }
+    input[type="checkbox"] { accent-color: var(--accent); }
+    .demo-footer {
+      margin-block-start: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: start;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      color: var(--muted);
+      font-size: var(--qw-text-sm);
+    }
+    .demo-settings { display: flex; flex-wrap: wrap; gap: 12px; }
+    #record-dialog { --qw-modal-width: 420px; }
+    dialog h2 { margin-bottom: 14px; font-size: var(--qw-text-xl); }
+    dialog p { color: var(--muted); overflow-wrap: anywhere; }
+    dialog label { display: grid; gap: 4px; margin-block: 10px; font-weight: 600; }
+    dialog input, dialog select { width: 100%; }
+    dialog dt { color: var(--muted); }
+    dialog dd { margin-bottom: 8px; overflow-wrap: anywhere; }
+    .dialog-actions { display: flex; justify-content: end; gap: 8px; margin-top: 18px; }
+    .demo-settings label { display: inline-flex; align-items: center; gap: 6px; }
+    #record-dialog :is(input, select) {
+      min-height: 36px;
+      padding: 5px 11px;
+      border: 1px solid var(--line);
+      border-radius: var(--qw-radius-md);
+      background: var(--surface);
+    }
+    #record-dialog .qw-btn-primary { background: var(--accent); }
+    #record-dialog .qw-btn[hidden] { display: none; }
+    @media (max-width: 40rem) {
+      .frame { width: calc(100% - 24px); }
+      main { padding-block-start: 24px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="frame">
+      <img src="../examples/nextjs/public/favicon.svg" width="26" height="26" alt="">
+      <span class="brand">青梧 UI</span>
+      <span class="site-section">组件示例</span>
+    </div>
+  </header>
+  <main class="frame">
+    <div class="page-heading">
+      <h1 id="list-title">记录列表</h1>
+      <label class="mode-switch"><input id="scroll-pagination" type="checkbox"> 滚动分页</label>
+    </div>
+    <p class="intro">双击文本单元格编辑，按回车保存。横向滚动可查看其余列。</p>
+    <div id="record-list"></div>
+    <div class="demo-footer">
+      <p id="callback-status" role="status">最近回调 · 暂无操作</p>
+      <div class="demo-settings">
+        <label><input id="striped" type="checkbox" checked> 隔行底色</label>
+        <label><input id="fixed" type="checkbox" checked> 固定列</label>
+      </div>
+    </div>
+    <dialog id="record-dialog" aria-labelledby="dialog-title">
+      <div class="qw-modal__panel">
+        <div class="qw-modal__body">
+          <form id="dialog-form">
+            <h2 id="dialog-title">记录详情</h2>
+            <div id="dialog-body"></div>
+            <div class="dialog-actions"></div>
+          </form>
+        </div>
+      </div>
+    </dialog>
+  </main>
+  <script src="dist/list.js" defer></script>
+</body>
+</html>
