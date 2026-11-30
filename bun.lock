@@ -259,7 +259,7 @@
     },
     "packages/modal": {
       "name": "@qingwu-ui/modal",
-      "version": "0.1.0",
+      "version": "0.2.0",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "tsdown": "^0.22.14",

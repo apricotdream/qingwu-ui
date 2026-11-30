@@ -1,5 +1,11 @@
 # @qingwu-ui/modal
 
+## 0.2.0
+
+### 变更
+
+- 新增 `closeOnlyFromControls`，默认拦截 Esc 和遮罩点击关闭。框内控件仍可调用 `close()`。设为 `false` 可恢复 Esc 和非透明遮罩关闭。
+
 ## 0.1.0
 
 ### 新增

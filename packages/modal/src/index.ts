@@ -18,6 +18,8 @@ export interface ModalOptions {
   hideScrollbar?: boolean;
   /** 遮罩透明，继续拦截背景交互，点击遮罩也不关闭。默认 false。 */
   transparentBackdrop?: boolean;
+  /** 禁止通过 Esc 或点击遮罩关闭，仍可调用 close()。默认 true。 */
+  closeOnlyFromControls?: boolean;
   /** 禁止打开。切换为 true 时关闭已打开的弹窗，切回 false 后可再次打开。 */
   disabled?: boolean;
 }
@@ -34,6 +36,7 @@ export class Modal {
   #panelAnimation?: Animation;
   #backdropAnimation?: Animation;
   #closing?: Promise<void>;
+  #closeOnlyFromControls = true;
   #disabled = false;
 
   constructor(dialog: HTMLDialogElement, options: ModalOptions = {}) {
@@ -58,14 +61,16 @@ export class Modal {
       "cancel",
       (event) => {
         event.preventDefault();
-        void this.close();
+        if (!this.#closeOnlyFromControls) void this.close();
       },
       { signal },
     );
     this.#backdrop.addEventListener(
       "click",
       () => {
-        if (!dialog.hasAttribute("data-transparent-backdrop")) void this.close();
+        if (!this.#closeOnlyFromControls && !dialog.hasAttribute("data-transparent-backdrop")) {
+          void this.close();
+        }
       },
       { signal },
     );
@@ -80,6 +85,9 @@ export class Modal {
     }
     if (options.transparentBackdrop !== undefined) {
       this.#dialog.toggleAttribute("data-transparent-backdrop", options.transparentBackdrop);
+    }
+    if (options.closeOnlyFromControls !== undefined) {
+      this.#closeOnlyFromControls = options.closeOnlyFromControls;
     }
     if (options.disabled !== undefined) {
       this.#disabled = options.disabled;
