@@ -1,0 +1,135 @@
+html:has(.qw-modal[open]) {
+  overflow: hidden;
+}
+
+@layer qingwu.modal {
+  .qw-modal {
+    --qw-modal-surface: #fff;
+    --qw-modal-chrome: #f8faf7;
+    --qw-modal-ink: #1d302b;
+    --qw-modal-line: #dbe4dc;
+    --qw-modal-shade: rgb(24 40 34 / 42%);
+    --qw-modal-gutter: clamp(0.75rem, 2vw, 1rem);
+    --qw-modal-padding: clamp(1rem, 3vw, 1.375rem);
+    box-sizing: border-box;
+    position: fixed;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    max-width: none;
+    max-height: none;
+    margin: 0;
+    padding: max(var(--qw-modal-gutter), env(safe-area-inset-top))
+      max(var(--qw-modal-gutter), env(safe-area-inset-right))
+      max(var(--qw-modal-gutter), env(safe-area-inset-bottom))
+      max(var(--qw-modal-gutter), env(safe-area-inset-left));
+    border: 0;
+    overflow: hidden;
+    background: transparent;
+    color: var(--qw-modal-ink);
+  }
+
+  :is(.dark, [data-theme="dark"]) .qw-modal {
+    color-scheme: dark;
+    --qw-modal-surface: #1c2723;
+    --qw-modal-chrome: #232f2a;
+    --qw-modal-ink: #edf3ed;
+    --qw-modal-line: #3c4d44;
+    --qw-modal-shade: rgb(0 0 0 / 58%);
+  }
+
+  .qw-modal:not([open]) {
+    display: none;
+  }
+
+  .qw-modal[open] {
+    display: grid;
+    grid-template: minmax(0, 1fr) / minmax(0, 1fr);
+    place-items: center;
+  }
+
+  .qw-modal::backdrop {
+    background: transparent;
+  }
+
+  .qw-modal__backdrop {
+    position: absolute;
+    inset: 0;
+    background: var(--qw-modal-shade);
+    touch-action: none;
+  }
+
+  .qw-modal[data-transparent-backdrop] > .qw-modal__backdrop {
+    background: transparent;
+  }
+
+  .qw-modal__panel {
+    box-sizing: border-box;
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    width: min(100%, var(--qw-modal-width, 37.5rem));
+    max-height: min(100%, var(--qw-modal-max-height, 37.5rem));
+    overflow: hidden;
+    border-radius: var(--qw-radius-xl, 1rem);
+    background: var(--qw-modal-surface);
+    box-shadow: 0 18px 60px rgb(14 31 24 / 23%);
+  }
+
+  .qw-modal__header,
+  .qw-modal__footer {
+    display: flex;
+    flex: none;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 1rem var(--qw-modal-padding);
+    background: var(--qw-modal-chrome);
+  }
+
+  .qw-modal__header {
+    flex-wrap: wrap;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--qw-modal-line);
+  }
+
+  .qw-modal__footer {
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    border-top: 1px solid var(--qw-modal-line);
+  }
+
+  .qw-modal__header[hidden],
+  .qw-modal__footer[hidden] {
+    /* biome-ignore lint/complexity/noImportantStyles: 隐藏选项优先于调用方自定义的 display 布局 */
+    display: none !important;
+  }
+
+  .qw-modal__header:empty,
+  .qw-modal__footer:empty {
+    display: none;
+  }
+
+  .qw-modal__body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: auto;
+    overscroll-behavior: contain;
+    scrollbar-gutter: stable;
+    padding: 1rem var(--qw-modal-padding);
+  }
+
+  .qw-modal__body:focus-visible {
+    outline-offset: -3px;
+  }
+
+  .qw-modal[data-hide-scrollbar] .qw-modal__body {
+    scrollbar-width: none;
+  }
+
+  @media (max-height: 28rem) {
+    .qw-modal__header,
+    .qw-modal__footer {
+      padding-block: 0.5rem;
+    }
+  }
+}

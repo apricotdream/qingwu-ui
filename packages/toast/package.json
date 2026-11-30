@@ -23,7 +23,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsdown && node ../../tooling/build-css.mjs dist/style.css src/style.css",
+    "build": "tsdown && bun ../../tooling/build-css.ts dist/style.css src/style.css",
     "typecheck": "tsc --noEmit",
     "test": "vitest run --passWithNoTests",
     "test:watch": "vitest",

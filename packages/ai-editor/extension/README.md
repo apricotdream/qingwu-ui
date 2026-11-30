@@ -195,7 +195,7 @@ extension/
 ├── vite.config.ts               # 多入口构建
 ├── tailwind.config.js
 ├── scripts/
-│   └── build.mjs                # 多浏览器打包
+│   └── build.ts                 # 多浏览器打包
 ├── public/icons/
 └── src/
     ├── background/

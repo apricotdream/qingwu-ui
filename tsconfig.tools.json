@@ -1,0 +1,16 @@
+{
+  "extends": "./tooling/tsconfig/base.json",
+  "compilerOptions": {
+    "lib": ["ESNext", "DOM", "DOM.Iterable"],
+    "types": ["node"]
+  },
+  "include": [
+    ".github/scripts/**/*.ts",
+    "tooling/**/*.ts",
+    "examples/nextjs/scripts/**/*.ts",
+    "packages/ai-editor/scripts/**/*.ts",
+    "packages/ai-editor/tooling/preview-sw.ts",
+    "packages/holiday-data/scripts/bump.ts",
+    "packages/scroll-fab/demo/main.ts"
+  ]
+}

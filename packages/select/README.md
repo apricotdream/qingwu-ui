@@ -1,5 +1,7 @@
 # @qingwu-ui/select
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **下拉选择器组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **手风琴错峰动画**：打开面板时选项像琴键一样逐项按下（stagger 级联 + 弹性回弹），向上展开时反向级联

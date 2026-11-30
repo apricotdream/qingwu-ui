@@ -1,5 +1,7 @@
 # @qingwu-ui/toast
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **Toast 通知组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **无障碍内建**：ARIA `live region` 语义，屏幕阅读器可感知

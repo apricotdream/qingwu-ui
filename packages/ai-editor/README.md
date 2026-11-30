@@ -1,4 +1,6 @@
 # 青梧 · QingWu Editor
+
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
   
 > 一款面向中文用户的智能富文本编辑器，基于 Tiptap + React 构建，支持 DeepSeek、通义千问、OpenAI 等大模型接入。
 

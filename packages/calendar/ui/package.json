@@ -28,7 +28,7 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsdown && bun build src/index.ts --target=browser --format=esm --outfile=dist/browser.mjs && node ../../../tooling/build-css.mjs dist/style.css src/style.css",
+    "build": "tsdown && bun build src/index.ts --target=browser --format=esm --outfile=dist/browser.mjs && bun ../../../tooling/build-css.ts dist/style.css src/style.css",
     "build:browser": "bun build src/demo-entry.ts --outdir=dist/browser --format=iife",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",

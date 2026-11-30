@@ -4,11 +4,11 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node scripts/sync-file-viewer.mjs && node scripts/sync-holiday-data.mjs && rm -rf .next && next dev --webpack",
-    "build": "node scripts/sync-file-viewer.mjs && node scripts/sync-holiday-data.mjs && next build --webpack",
-    "start": "node scripts/sync-file-viewer.mjs && node scripts/sync-holiday-data.mjs && next start",
-    "export": "node scripts/pages-export.mjs",
-    "e2e": "node scripts/sync-file-viewer.mjs && playwright test",
+    "dev": "bun scripts/sync-file-viewer.ts && bun scripts/sync-holiday-data.ts && rm -rf .next && next dev --webpack",
+    "build": "bun scripts/sync-file-viewer.ts && bun scripts/sync-holiday-data.ts && next build --webpack",
+    "start": "bun scripts/sync-file-viewer.ts && bun scripts/sync-holiday-data.ts && next start",
+    "export": "bun scripts/pages-export.ts",
+    "e2e": "bun scripts/sync-file-viewer.ts && playwright test",
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
@@ -19,6 +19,8 @@
     "@qingwu-ui/carousel": "workspace:*",
     "@qingwu-ui/calendar": "workspace:*",
     "@qingwu-ui/confirm": "workspace:*",
+    "@qingwu-ui/flowchart": "workspace:*",
+    "@qingwu-ui/modal": "workspace:*",
     "@qingwu-ui/notifications": "workspace:*",
     "@qingwu-ui/search": "workspace:*",
     "@qingwu-ui/scroll-fab": "workspace:*",
@@ -26,6 +28,7 @@
     "@qingwu-ui/skeleton": "workspace:*",
     "@qingwu-ui/tag-input": "workspace:*",
     "@qingwu-ui/text-layout": "workspace:*",
+    "@qingwu-ui/tiptop": "workspace:*",
     "@qingwu-ui/toast": "workspace:*",
     "@qingwu-ui/upload": "workspace:*",
     "devicon": "^2.17.0",

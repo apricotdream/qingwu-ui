@@ -1,0 +1,127 @@
+<!doctype html>
+<html lang="zh-CN">
+<!-- 原型：沿用青梧配色；今天在标记范围内才显示红底，其余范围日期显示绿底。
+     日期与记事均以确认提交；此页用 localStorage 模拟保存，不连接服务端。 -->
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>农历与备忘日历 · 青梧 UI 原型</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <style>
+    :root { --paper:#f5f6f2; --card:#fdfdfb; --ink:#1d2b2c; --muted:#566765; --line:#dcdfd6; --teal:#0a7f86; --green:#256847; --green-bg:#e5f2e7; --red:#b6382a; --red-bg:#fbe7e2; --radius:12px; font-family:"Microsoft YaHei","PingFang SC",system-ui,sans-serif; color:var(--ink); background:var(--paper); }
+    * { box-sizing:border-box; } body { margin:0; font-size:14px; line-height:1.6; }
+    button,input,textarea,select { font:inherit; } button { cursor:pointer; color:inherit; } button:disabled { cursor:default; opacity:.5; }
+    button,input,textarea,select { border:1px solid var(--line); border-radius:6px; background:var(--card); }
+    button { padding:8px 16px; } button:hover { background:#edf0e9; } button:focus-visible,input:focus-visible,textarea:focus-visible,select:focus-visible { outline:2px solid var(--teal); outline-offset:3px; }
+    [hidden] { display:none!important; } h1,h2,h3,p { margin:0; } small { font-size:12px; } .muted { color:var(--muted); }
+    .site-header { border-bottom:1px solid var(--line); padding:16px max(24px,calc((100vw - 1220px)/2)); display:flex; align-items:center; gap:14px; }
+    .brand { display:flex; align-items:center; gap:9px; font-weight:700; font-size:17px; white-space:nowrap; } .brand img { width:28px; height:28px; }
+    .divider { color:#9ca7a0; } .prototype-tag { margin-left:auto; color:var(--teal); font-size:12px; background:#e6efeb; padding:3px 10px; border-radius:20px; }
+    main { max-width:1268px; margin:auto; padding:36px 24px 48px; }
+    .intro { display:flex; align-items:flex-end; justify-content:space-between; gap:24px; margin-bottom:28px; } h1 { font-size:28px; font-weight:600; letter-spacing:.02em; margin-bottom:8px; } .intro p { color:var(--muted); font-size:13px; max-width:700px; }
+    .workspace { display:grid; grid-template-columns:minmax(0,1fr) 280px; gap:24px; align-items:start; }
+    .preview { min-width:0; } .preview-caption { display:flex; justify-content:space-between; align-items:center; margin-bottom:12px; gap:12px; }
+    .preview-caption h2,.inspector h2 { font-size:14px; font-weight:600; } .saved-output { color:var(--muted); font-size:12px; }
+    .calendar-shell { border:1px solid var(--line); border-radius:var(--radius); background:var(--card); overflow:hidden; }
+    .calendar-content { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(260px,1fr); }
+    .month { padding:24px 20px 18px; min-width:0; }
+    .month-header { display:flex; align-items:center; gap:8px; margin-bottom:22px; } .month-title { font-size:21px; font-weight:600; margin-right:auto; } .month-title span { font-size:13px; margin-left:9px; font-weight:400; color:var(--muted); }
+    .arrow { padding:0; width:32px; height:32px; display:grid; place-items:center; font-size:20px; line-height:1; border-color:transparent; }
+    .weekdays,.days { display:grid; grid-template-columns:repeat(7,minmax(0,1fr)); gap:4px; } .weekdays { margin-bottom:10px; text-align:center; font-size:12px; color:var(--muted); } .weekdays span { padding:4px 0; }
+    .day { border:1px solid transparent; border-radius:7px; padding:6px 0 10px; min-height:61px; display:flex; flex-direction:column; align-items:center; justify-content:center; position:relative; gap:0; background:transparent; }
+    .day:hover { background:#eff2ed; } .day .num { font-family:Georgia,"Times New Roman",serif; font-size:22px; line-height:1.2; font-variant-numeric:tabular-nums; }
+    .day .lunar { font-size:10px; line-height:1.8; color:var(--muted); max-width:100%; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .day.other { color:#7b8982; } .day.other .lunar { color:#7b8982; } .day.weekend:not(.other) .num { color:#a6553d; }
+    .day.in-range { background:var(--green-bg); color:var(--green); } .day.in-range .lunar,.day.in-range .num { color:var(--green); }
+    .day.today { box-shadow:inset 0 -2px var(--teal); } .day.today.in-range { background:var(--red-bg); color:var(--red); box-shadow:none; } .day.today.in-range .num,.day.today.in-range .lunar { color:var(--red); }
+    .day.selected { border-color:var(--teal); outline:1px solid var(--teal); outline-offset:-1px; } .day.today.in-range.selected { border-color:var(--red); outline-color:var(--red); }
+    .day .note-dot { width:4px; height:4px; background:currentColor; border-radius:50%; position:absolute; bottom:4px; }
+    .day .today-word { font-family:inherit; font-size:9px; position:absolute; left:3px; top:0; }
+    /* 范围仅占背景层；节日名称、休班角标和记事点分别占独立位置。 */
+    .day .lunar.is-festival { color:#af3e32; }
+    .holiday-badge { position:absolute; top:2px; right:2px; border-radius:3px; padding:0 2px; font-size:9px; line-height:13px; color:#a33225; background:#f9ddd7; }
+    .holiday-badge.workday { color:#775018; background:#f2e7ce; }
+    .holiday-status { font-size:12px; color:var(--muted); margin-bottom:16px; }
+    .legend { display:flex; flex-wrap:wrap; gap:10px 15px; padding-top:18px; margin-top:12px; border-top:1px solid var(--line); color:var(--muted); font-size:11px; } .legend span { display:flex; align-items:center; gap:6px; } .swatch { width:10px; height:10px; border-radius:3px; background:var(--green-bg); border:1px solid #91b99b; } .swatch.red { background:var(--red-bg); border-color:#d89c92; } .swatch.dot { width:4px; height:4px; border:0; background:var(--teal); }
+    .detail { border-left:1px solid var(--line); padding:24px; background:#f7f8f4; min-width:0; }
+    .detail-heading { display:flex; align-items:center; justify-content:space-between; gap:12px; font-size:12px; color:var(--muted); margin-bottom:12px; }
+    .detail-day { display:flex; align-items:center; gap:15px; margin-bottom:18px; } .big-day { font-family:Georgia,"Times New Roman",serif; font-size:55px; line-height:1.1; } .detail-date { font-size:13px; font-weight:600; } .detail-lunar { font-family:KaiTi,"STKaiti",serif; font-size:17px; margin-top:4px; }
+    .range-label { display:inline-flex; background:var(--green-bg); color:var(--green); padding:3px 9px; border-radius:4px; font-size:11px; margin-bottom:20px; } .range-label.red { color:var(--red); background:var(--red-bg); }
+    .memo-heading { display:flex; align-items:center; justify-content:space-between; margin-bottom:9px; } .memo-heading label { font-size:14px; font-weight:600; } .note-state { color:var(--muted); font-size:11px; } .note-state.dirty { color:#9a641d; }
+    textarea { display:block; resize:vertical; width:100%; min-height:120px; padding:12px; font-size:13px; color:var(--ink); line-height:1.8; } textarea::placeholder { color:#66756f; }
+    .memo-hint { display:flex; justify-content:space-between; gap:8px; margin-top:7px; color:var(--muted); font-size:10px; }
+    .traditional { margin-top:22px; border-top:1px solid var(--line); padding-top:16px; } .traditional summary { cursor:pointer; color:var(--muted); font-size:12px; } .traditional p { font-size:12px; margin-top:10px; line-height:1.9; color:var(--muted); } .traditional b { color:var(--ink); font-weight:500; } .off-message { padding:8px 0 30px; color:var(--muted); font-size:13px; }
+    .calendar-footer { padding:16px 20px; border-top:1px solid var(--line); display:flex; align-items:center; justify-content:space-between; gap:12px; } .footer-actions { display:flex; gap:8px; } .primary { background:var(--teal); border-color:var(--teal); color:white; padding-inline:23px; } .primary:hover { background:#096d73; } .text-button { border:0; color:var(--teal); background:transparent; padding:8px 4px; }
+    .feedback { font-size:12px; color:var(--muted); min-height:38px; padding-top:12px; } .feedback.success { color:var(--green); }
+    .inspector { background:var(--card); border:1px solid var(--line); border-radius:var(--radius); padding:20px; } .inspector-title { display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; } .inspector-title small { color:var(--muted); }
+    .field { margin-top:18px; } .field-label { display:block; font-size:12px; font-weight:600; margin-bottom:8px; } .field input[type=date],.field select { min-width:0; width:100%; height:36px; padding:5px 8px; font-size:12px; color:var(--ink); } .range-inputs { display:grid; gap:7px; } .range-inputs span { font-size:10px; color:var(--muted); } .field-help { font-size:11px; color:var(--muted); margin-top:8px; }
+    .switch-row { display:flex; align-items:center; justify-content:space-between; gap:12px; } .switch-row label { cursor:pointer; font-size:12px; } .switch-row input { accent-color:var(--teal); width:17px; height:17px; cursor:pointer; }
+    .inspector-section { border-top:1px solid var(--line); margin-top:22px; padding-top:18px; } .inspector-section h3 { font-size:12px; font-weight:600; margin-bottom:10px; } .tabs { display:flex; border-bottom:1px solid var(--line); margin-bottom:12px; gap:18px; } .tabs button { padding:0 0 8px; border:0; border-bottom:2px solid transparent; border-radius:0; font-size:11px; background:transparent; color:var(--muted); } .tabs button.active { border-bottom-color:var(--teal); color:var(--teal); }
+    pre { font-family:Consolas,monospace; white-space:pre-wrap; overflow-wrap:anywhere; font-size:10px; line-height:1.8; margin:0; color:#415651; max-height:230px; overflow:auto; } .callback-empty { font-size:11px; color:var(--muted); } .reset { margin-top:16px; font-size:11px; padding:5px 0; border:0; background:transparent; color:var(--muted); text-decoration:underline; text-underline-offset:3px; }
+    .layout-left .month { order:2; } .layout-left .detail { order:1; border-left:0; border-right:1px solid var(--line); } .layout-left .calendar-content { grid-template-columns:minmax(260px,1fr) minmax(0,1.35fr); }
+    .layout-inside .calendar-content { grid-template-columns:1fr; } .layout-inside .detail { border-left:0; border-top:1px solid var(--line); } .layout-inside .month { max-width:520px; width:100%; margin:auto; }
+    @media (max-width:1100px) { .workspace { grid-template-columns:minmax(0,1fr) 250px; gap:16px; } .calendar-content { grid-template-columns:minmax(0,1fr) 250px; } .detail { padding:20px 16px; } .month { padding:20px 14px 16px; } .day { min-height:57px; } .day .num { font-size:20px; } }
+    @media (max-width:920px) { .workspace { grid-template-columns:minmax(0,1fr); } .inspector { display:grid; grid-template-columns:1fr 1fr; gap:0 28px; } .inspector-title { grid-column:1/-1; margin-bottom:0; } .inspector-section { margin-top:18px; } .calendar-content { grid-template-columns:minmax(0,1.2fr) minmax(260px,1fr); } }
+    @media (max-width:580px) { .site-header { padding:13px 16px; gap:10px; } .brand { font-size:15px; } .site-header .muted { font-size:12px; } main { padding:24px 14px; } h1 { font-size:23px; } .intro { margin-bottom:22px; } .preview-caption { align-items:flex-start; } .saved-output { max-width:150px; text-align:right; } .calendar-content,.layout-left .calendar-content { display:flex; flex-direction:column; } .layout-left .month { order:0; } .detail,.layout-left .detail { border-left:0; border-right:0; border-top:1px solid var(--line); padding:20px; } .month { padding:20px 14px 16px; } .day { min-height:57px; } .month-header { margin-bottom:16px; } .inspector { display:block; } .inspector-title { margin-bottom:16px; } .big-day { font-size:44px; } .detail-day { margin-bottom:12px; } .range-label { margin-bottom:16px; } .calendar-footer { padding:14px; } .calendar-footer button { padding-inline:14px; } .legend { font-size:10px; gap:12px; } }
+    @media (prefers-reduced-motion:no-preference) { button { transition:background-color .15s,outline-color .15s; } }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="brand"><img src="../examples/nextjs/public/favicon.svg" alt="">青梧 UI</div>
+    <span class="divider">/</span><span class="muted">日历组件</span><span class="prototype-tag">交互原型</span>
+  </header>
+  <main>
+    <div class="intro"><div><h1>农历与备忘日历</h1><p>中国农历、节气、节日与黄历宜忌，追加日期范围标记与日期记事，让每一天都有迹可循。</p></div></div>
+    <div class="workspace">
+      <section class="preview" aria-label="日历交互预览">
+        <div class="preview-caption"><h2>日历预览</h2><span id="saved-output" class="saved-output"></span></div>
+        <div class="calendar-shell" id="calendar-shell">
+          <div class="calendar-content">
+            <section class="month" aria-label="日期选择">
+              <div class="month-header"><h3 class="month-title" id="month-title">本月日历</h3><button type="button" class="arrow" id="prev" aria-label="上个月">‹</button><button type="button" class="arrow" id="next" aria-label="下个月">›</button></div>
+              <div class="weekdays" aria-hidden="true"><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span><span>日</span></div>
+              <div class="days" id="days"></div>
+              <div class="legend"><span><i class="swatch"></i>标记范围</span><span><i class="swatch red"></i>今天在范围内</span><span id="memo-legend"><i class="swatch dot"></i>有记事</span></div>
+            </section>
+            <section class="detail" aria-label="日期详情">
+              <div class="detail-heading"><span>日期详情</span><span id="ganzhi"></span></div>
+              <div class="detail-day"><span class="big-day" id="big-day"></span><div><div class="detail-date" id="detail-date"></div><div class="detail-lunar" id="detail-lunar"></div></div></div>
+              <div class="range-label" id="range-label"></div>
+              <p class="holiday-status" id="holiday-status" hidden></p>
+              <div id="memo-editor">
+                <div class="memo-heading"><label for="memo">当日记事</label><span class="note-state" id="note-state"></span></div>
+                <textarea id="memo" rows="4" maxlength="500" placeholder="写下这一天要记住的事…"></textarea>
+                <div class="memo-hint"><span>点击底部「确认」保存</span><span id="word-count">0 / 500</span></div>
+              </div>
+              <p class="off-message" id="memo-off" hidden>记事功能已关闭，仍可查看农历与日期详情。</p>
+              <details class="traditional" id="traditional"><summary>节气与黄历宜忌</summary><div id="traditional-content"></div></details>
+            </section>
+          </div>
+          <footer class="calendar-footer"><button type="button" class="text-button" id="today">回到今天</button><div class="footer-actions"><button type="button" id="cancel">取消</button><button type="button" class="primary" id="confirm">确认</button></div></footer>
+        </div>
+        <div class="feedback" id="feedback" role="status" aria-live="polite">选择日期，在详情中添加记事，点击确认保存。</div>
+      </section>
+      <aside class="inspector" aria-label="原型配置">
+        <div class="inspector-title"><h2>原型配置</h2><small>实时预览</small></div>
+        <div>
+          <div class="field"><label class="field-label" for="scenario">演示场景</label><select id="scenario"><option value="normal">11月 · 记事与范围</option><option value="holiday">10月 · 节假日叠加</option></select></div>
+          <div class="field"><span class="field-label">指定日期范围</span><div class="range-inputs"><label><span>开始日期</span><input type="date" id="range-start" min="1900-01-01" max="2100-12-31" aria-label="范围开始日期"></label><label><span>结束日期</span><input type="date" id="range-end" min="1900-01-01" max="2100-12-31" aria-label="范围结束日期"></label></div><p class="field-help" id="range-help">含起止日期；仅今天在范围内时变红。</p></div>
+          <p class="field-help">绿／红底仅标记范围；节日名称、休／班角标保持显示。</p>
+          <div class="field switch-row"><label for="enable-notes">开启日期记事</label><input type="checkbox" id="enable-notes" checked></div>
+          <div class="field"><label class="field-label" for="layout">详情展示</label><select id="layout"><option value="right">右侧详情</option><option value="left">左侧详情</option><option value="inside">上下展开</option></select></div>
+          <p class="field-help" id="demo-today"></p>
+        </div>
+        <div class="inspector-section">
+          <div class="tabs" role="tablist" aria-label="开发者预览"><button type="button" class="active" id="tab-events" role="tab" aria-selected="true" aria-controls="events-pane">保存回调</button><button type="button" id="tab-props" role="tab" aria-selected="false" aria-controls="props-pane">建议属性</button></div>
+          <div id="events-pane" role="tabpanel" aria-labelledby="tab-events"><p class="callback-empty" id="callback-empty">等待确认保存。编辑草稿不会触发回调。</p><pre id="events" hidden></pre></div>
+          <div id="props-pane" role="tabpanel" aria-labelledby="tab-props" hidden><pre id="props"></pre></div>
+          <p class="field-help">原型使用本地浏览器存储模拟保存。</p>
+          <button type="button" class="reset" id="reset">恢复演示数据</button>
+        </div>
+      </aside>
+    </div>
+  </main>
+  <script src="dist/calendar-memo.js"></script>
+</body>
+</html>

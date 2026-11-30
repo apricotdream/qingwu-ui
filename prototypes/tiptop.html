@@ -1,0 +1,244 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Tiptop 漫画气泡 · 青梧 UI</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #20322a;
+      background: #f3f5f0;
+      --ink: #203b31;
+      --muted: #54685e;
+      --green: #176b55;
+      --line: #d5e0d7;
+      --paper: #fffcf0;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, p { margin: 0; }
+    button, select, input { font: inherit; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+
+    .site-header { border-bottom: 1px solid var(--line); background: #fff; }
+    .site-header > div, main { width: min(1060px, 100% - 48px); margin-inline: auto; }
+    .site-header > div { min-height: 60px; display: flex; align-items: center; gap: 9px; }
+    .site-header img { width: 26px; height: 26px; }
+    .site-header strong { font-size: 15px; }
+    .site-header small { margin-left: auto; color: var(--muted); font-size: 13px; }
+    main { padding-block: 44px; }
+    h1 { font-size: clamp(32px, 6vw, 52px); letter-spacing: -.035em; line-height: 1.12; }
+    .intro { margin-top: 12px; color: var(--muted); }
+
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 264px;
+      margin-top: 26px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: #fff;
+    }
+    .preview { min-width: 0; padding: 22px; }
+    .preview-header, .range-label {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 4px 12px;
+    }
+    h2 { font-size: 16px; line-height: 1.4; }
+    .placement { color: var(--green); font-size: 13px; font-weight: 700; }
+    .stage {
+      --stage-width: 600px;
+      --stage-height: 320px;
+      position: relative;
+      isolation: isolate;
+      width: min(100%, var(--stage-width));
+      height: var(--stage-height);
+      margin: 14px auto 0;
+      outline: 1px solid #aabfb2;
+      outline-offset: -1px;
+      border-radius: 8px;
+      background: #e6f0e8;
+    }
+    .stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      background: radial-gradient(circle, #3e6f5426 1px, transparent 1.3px) 0 0 / 9px 9px;
+      mask-image: linear-gradient(125deg, #000, transparent 38% 62%, #000);
+      pointer-events: none;
+    }
+    .trigger {
+      position: absolute;
+      left: 50%;
+      bottom: 116px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      height: 44px;
+      padding: 4px 12px 4px 5px;
+      transform: translateX(-50%);
+      border: 2px solid var(--ink);
+      border-radius: 24px;
+      background: #fcfff8;
+      box-shadow: 2px 3px var(--ink);
+      color: var(--ink);
+      font-weight: 700;
+      white-space: nowrap;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .trigger:hover { background: #f1f9ef; }
+    .trigger:active { box-shadow: 1px 1px var(--ink); }
+    .avatar {
+      display: grid;
+      width: 31px;
+      height: 31px;
+      place-items: center;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 14px;
+    }
+
+    .speech {
+      --tail-x: 50%;
+      position: absolute;
+      z-index: 1;
+      width: min(284px, calc(100% - 24px));
+    }
+    .speech-frame {
+      max-height: var(--available-height);
+      overflow: auto;
+      overscroll-behavior: contain;
+      border: 2px solid var(--ink);
+      border-radius: 19px 16px 18px 15px;
+      background: var(--paper);
+      box-shadow: 3px 3px var(--ink);
+      color: var(--ink);
+      scrollbar-width: thin;
+    }
+    .speech-copy { display: block; padding: 11px 14px; overflow-wrap: anywhere; }
+    .speech::after {
+      content: "";
+      position: absolute;
+      left: var(--tail-x);
+      bottom: -7px;
+      width: 15px;
+      height: 15px;
+      transform: translateX(-50%) rotate(45deg);
+      border: solid var(--ink);
+      border-width: 0 2px 2px 0;
+      border-radius: 0 0 2px 0;
+      background: var(--paper);
+      pointer-events: none;
+    }
+    .speech[data-side="bottom"]::after { top: -7px; bottom: auto; transform: translateX(-50%) rotate(225deg); }
+    .speech[data-effect="fade"] { animation: fade-in 180ms ease-out both; }
+    @keyframes fade-in { from { opacity: 0; } to { opacity: 1; } }
+    [data-untyped] { visibility: hidden; }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    .hint { margin-top: 13px; color: var(--muted); font-size: 13px; }
+
+    .settings { padding: 22px; border-left: 1px solid var(--line); border-radius: 0 16px 16px 0; background: #f8faf7; }
+    .field { display: block; margin-top: 17px; font-size: 14px; }
+    select {
+      display: block;
+      width: 100%;
+      min-height: 42px;
+      margin-top: 5px;
+      padding-inline: 9px;
+      border: 1px solid #aabfb2;
+      border-radius: 6px;
+      background: #fff;
+      color: var(--ink);
+    }
+    .range-label output { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    input[type="range"] { display: block; width: 100%; height: 28px; margin: 4px 0 0; accent-color: var(--green); }
+
+    @media (max-width: 720px) {
+      .site-header > div, main { width: calc(100% - 32px); }
+      main { padding-block: 28px; }
+      .workbench { grid-template-columns: 1fr; }
+      .preview, .settings { padding: 15px; }
+      .settings { border-top: 1px solid var(--line); border-left: 0; border-radius: 0 0 16px 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .speech[data-effect="fade"] { animation: none; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div>
+      <img src="../examples/nextjs/public/favicon.svg" alt="">
+      <strong>青梧 UI</strong>
+      <small>交互原型</small>
+    </div>
+  </header>
+
+  <main>
+    <h1>Tiptop 漫画气泡</h1>
+    <p class="intro">调节容器高度，观察气泡如何在小梧的上下方切换。</p>
+
+    <div class="workbench">
+      <section class="preview" aria-labelledby="preview-title">
+        <header class="preview-header">
+          <h2 id="preview-title">预览</h2>
+          <span class="placement" id="placement">等待触发</span>
+        </header>
+        <div class="stage" id="stage">
+          <button class="trigger" id="trigger" type="button" aria-describedby="tiptop">
+            <span class="avatar" aria-hidden="true">梧</span>
+            问小梧
+          </button>
+          <div class="speech" id="tiptop" role="tooltip" hidden>
+            <span class="sr-only" id="description">嗨，我是小梧！上方空间变小时，我就换到下面继续说。</span>
+            <div class="speech-frame" id="speech-frame" aria-hidden="true"><span class="speech-copy" id="speech-copy"></span></div>
+          </div>
+        </div>
+        <p class="hint">悬停、聚焦或点按按钮查看。点按可固定气泡，再点一次关闭。</p>
+      </section>
+
+      <section class="settings" id="settings" aria-labelledby="settings-title">
+        <h2 id="settings-title">设置</h2>
+        <label class="field" for="direction">展示方向</label>
+        <select id="direction">
+          <option value="auto">自动</option>
+          <option value="top">固定向上</option>
+          <option value="bottom">固定向下</option>
+        </select>
+        <label class="field" for="animation">动画效果</label>
+        <select id="animation">
+          <option value="typewriter">打字机</option>
+          <option value="fade">淡入</option>
+          <option value="none">无动画</option>
+        </select>
+        <div class="field">
+          <div class="range-label"><label for="stage-width">容器宽度</label><output id="width-value" for="stage-width"></output></div>
+          <input id="stage-width" type="range" min="220" max="660" value="600">
+        </div>
+        <div class="field">
+          <div class="range-label"><label for="stage-height">容器高度</label><output id="height-value" for="stage-height"></output></div>
+          <input id="stage-height" type="range" min="210" max="420" step="10" value="320">
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="dist/tiptop.js"></script>
+</body>
+</html>

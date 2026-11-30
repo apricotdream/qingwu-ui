@@ -1,5 +1,7 @@
 # @qingwu-ui/tag-input
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 标签快捷插入组件：输入框 + 下方标签快捷栏。点击标签按钮自动填入输入框；已插入的标签从快捷栏消失，从输入值中删除后自动重现。布局由 `@qingwu-ui/text-layout` 的 `layoutChips` 驱动（展开/收起 + 标签栏高度）。
 
 零框架依赖 · 纯 TypeScript + 原生 DOM · 受控/非受控双模式 · 全键盘可用。

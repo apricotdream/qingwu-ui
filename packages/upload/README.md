@@ -1,5 +1,7 @@
 # @qingwu-ui/upload
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **图片上传组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **双触发形态**：拖拽区 `dropzone` / 按钮 `button`（复用 `@qingwu-ui/button`）

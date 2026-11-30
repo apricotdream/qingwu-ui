@@ -1,5 +1,7 @@
 # @qingwu-ui/action-menu
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **径向快捷操作菜单** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **扇形展开动画**：hover 触发时菜单呈扇形逐项展开，标签沿切线排布（stagger 级联）

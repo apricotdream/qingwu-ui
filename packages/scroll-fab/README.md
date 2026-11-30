@@ -1,5 +1,7 @@
 # @qingwu-ui/scroll-fab
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **悬浮滚动栏** —— 框架无关，纯 DOM + CSS，零强依赖。
 
 - **绕圈翻转**：桌面悬停 / 触屏按住推进描边进度，绕满一圈在「滚动到底部 / 返回顶部」间纯切换（不附带滚动），未绕满移开/松手则描边衰减倒转

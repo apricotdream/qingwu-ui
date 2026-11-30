@@ -1,0 +1,67 @@
+import type { FlowchartData } from "@qingwu-ui/flowchart";
+
+export const FLOW_DATA: FlowchartData = {
+  title: "采购审批流程",
+  activeNode: "finance",
+  nodes: [
+    { id: "start", label: "流程开始", shape: "ellipse", type: "开始", description: "采购申请发起" },
+    {
+      id: "request",
+      label: "提交申请",
+      shape: "parallelogram",
+      type: "填写",
+      role: "申请人",
+      description: "填写采购信息",
+    },
+    {
+      id: "review",
+      label: "部门初审",
+      shape: "diamond",
+      type: "审批",
+      role: "部门负责人",
+      description: "确认采购需求",
+    },
+    {
+      id: "finance",
+      label: "财务审核",
+      shape: "rounded",
+      type: "审批",
+      role: "财务负责人",
+      description: "核对预算与费用",
+    },
+    {
+      id: "legal",
+      label: "合规审核",
+      shape: "rectangle",
+      type: "审批",
+      role: "法务负责人",
+      description: "确认合同与资质",
+    },
+    {
+      id: "confirm",
+      label: "采购确认",
+      shape: "circle",
+      type: "执行",
+      role: "采购负责人",
+      description: "汇合审核结果",
+      defaultExpanded: false,
+    },
+    {
+      id: "archive",
+      label: "归档完成",
+      shape: "ellipse",
+      type: "结束",
+      role: "系统",
+      description: "保存采购记录",
+    },
+  ],
+  edges: [
+    { source: "start", target: "request" },
+    { source: "request", target: "review" },
+    { source: "review", target: "finance", label: "预算审核" },
+    { source: "review", target: "legal", label: "合规检查" },
+    { source: "finance", target: "confirm" },
+    { source: "legal", target: "confirm" },
+    { source: "confirm", target: "archive" },
+  ],
+};

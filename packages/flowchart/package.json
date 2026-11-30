@@ -1,0 +1,70 @@
+{
+  "name": "@qingwu-ui/flowchart",
+  "version": "0.1.0-beta.0",
+  "description": "青梧 UI 流程图 —— JSON 数据、分支汇合、商务与手绘风格、六种图形、折叠展开和节点定位，零运行时依赖",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "./dist/style.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist"
+  ],
+  "scripts": {
+    "build": "tsdown && bun ../../tooling/build-css.ts dist/style.css src/style.css",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "size": "size-limit"
+  },
+  "devDependencies": {
+    "@qingwu-ui/tsconfig": "workspace:*",
+    "@size-limit/preset-small-lib": "^13.0.1",
+    "happy-dom": "^21.0.4",
+    "size-limit": "^13.0.1",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "size-limit": [
+    {
+      "path": "dist/index.mjs",
+      "limit": "12 kB"
+    }
+  ],
+  "publishConfig": {
+    "access": "public",
+    "tag": "beta",
+    "registry": "https://registry.npmjs.org"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apricotdream/qingwu-ui.git",
+    "directory": "packages/flowchart"
+  },
+  "homepage": "https://github.com/apricotdream/qingwu-ui#readme",
+  "bugs": "https://github.com/apricotdream/qingwu-ui/issues",
+  "keywords": [
+    "flowchart",
+    "workflow",
+    "dag",
+    "sketch",
+    "framework-agnostic",
+    "qingwu"
+  ],
+  "author": "Qingwu Team",
+  "engines": {
+    "node": ">=20"
+  }
+}

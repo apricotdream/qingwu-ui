@@ -12,21 +12,23 @@
     "examples/*"
   ],
   "scripts": {
-    "build": "turbo build",
-    "typecheck": "turbo typecheck",
+    "build": "bun run build:prototypes && turbo build",
+    "typecheck": "bun run typecheck:tools && turbo typecheck",
+    "typecheck:tools": "tsc -p tsconfig.tools.json && tsc -p prototypes/tsconfig.json",
     "test": "turbo test",
     "size": "turbo size",
     "lint": "biome check .",
     "lint:fix": "biome check --write .",
     "lint:staged": "biome check --staged",
     "hooks:install": "git config core.hooksPath .githooks",
-    "ci": "biome check . && turbo build typecheck test size",
-    "publish-check": "bun tooling/publish-check/index.mjs",
-    "publish-check:fix": "bun tooling/publish-check/index.mjs --fix",
-    "npmmirror-sync": "bun tooling/npmmirror-sync/index.mjs",
-    "npmmirror-check": "bun tooling/npmmirror-sync/index.mjs --check",
+    "ci": "biome check . && bun run typecheck:tools && bun run build:prototypes && turbo build typecheck test size",
+    "publish-check": "bun tooling/publish-check/index.ts",
+    "publish-check:fix": "bun tooling/publish-check/index.ts --fix",
+    "npmmirror-sync": "bun tooling/npmmirror-sync/index.ts",
+    "npmmirror-check": "bun tooling/npmmirror-sync/index.ts --check",
     "release": "turbo build --filter='./packages/**' && bun run publish-check",
-    "serve": "bun run serve.ts",
+    "build:prototypes": "bun build prototypes/calendar-memo.ts prototypes/editor-superscript-note.ts prototypes/loading.ts prototypes/modal.ts prototypes/tiptop.ts --target browser --format iife --outdir prototypes/dist",
+    "serve": "bun run build:prototypes && bun run serve.ts",
     "push:all": "git push origin HEAD && git push github HEAD"
   },
   "overrides": {
@@ -37,6 +39,7 @@
   },
   "devDependencies": {
     "@biomejs/biome": "^2.5.5",
+    "@types/node": "26.1.2",
     "lenis": "^1.3.26",
     "turbo": "^2.10.6",
     "typescript": "^7.0.2"

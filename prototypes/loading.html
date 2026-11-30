@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>加载动画原型 · 青梧 UI</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <style>
+    :root {
+      color-scheme: light;
+      font: 15px/1.6 "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: #192c24;
+      background: #f7f8f4;
+      --green: #176b55;
+      --muted: #52655b;
+      --line: #dbe4dc;
+      --panel: #fff;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, p { margin: 0; }
+    button, input, select { font: inherit; }
+    :focus-visible { outline: 2px solid var(--green); outline-offset: 4px; }
+    .header { border-bottom: 1px solid var(--line); background: var(--panel); }
+    .header-inner, main { width: min(1040px, 100% - 48px); margin-inline: auto; }
+    .header-inner { min-height: 58px; display: flex; align-items: center; gap: 9px; }
+    .header-inner img { width: 25px; height: 25px; }
+    main { padding-block: clamp(28px, 6vw, 64px); }
+    h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.12; letter-spacing: -.04em; }
+    h2 { font-size: 16px; }
+    .intro { margin-top: 12px; color: var(--muted); }
+    .workbench {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 280px;
+      margin-top: 25px;
+      overflow: hidden;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      background: var(--panel);
+    }
+    .preview, .settings { min-width: 0; padding: 22px; }
+    .settings { background: #fcfdfa; border-left: 1px solid var(--line); }
+    .stage {
+      display: grid;
+      place-items: center;
+      min-height: 310px;
+      margin-top: 14px;
+      padding: 24px;
+      border-radius: 10px;
+      color: var(--green);
+      background: radial-gradient(circle, #b9cfc1 1px, transparent 1.25px) center / 18px 18px #edf4ed;
+    }
+    .loading {
+      position: relative;
+      display: grid;
+      justify-items: center;
+      width: min(100%, 340px);
+      min-height: 184px;
+      align-content: center;
+      padding: 12px;
+      border-radius: 80px;
+      background: radial-gradient(ellipse, #edf4ed 50%, #edf4ed00 75%);
+    }
+    .graphic { display: block; width: 112px; height: 112px; overflow: visible; }
+    #split { fill: color-mix(in oklab, #008e97, #145238 var(--merge-color-weight, 100%)); }
+    .caption {
+      display: grid;
+      justify-items: start;
+      margin-top: 5px;
+      margin-inline: 6px;
+      max-width: calc(100% - 12px);
+      min-height: 1.6em;
+      font-weight: 600;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .caption > span { grid-area: 1 / 1; }
+    .caption-width { visibility: hidden; }
+    .caption[data-caret="true"] .caption-visible::after {
+      content: "";
+      display: inline-block;
+      width: 2px;
+      height: 1em;
+      margin-inline-start: 3px;
+      margin-inline-end: -5px;
+      vertical-align: -.15em;
+      background: currentColor;
+    }
+    .playback { position: relative; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; margin-top: 14px; }
+    .playback input { width: 100%; min-width: 0; margin: 0; accent-color: var(--green); }
+    #time { min-width: 3.6em; text-align: right; font-variant-numeric: tabular-nums; color: var(--muted); }
+    button, select, input[type="text"] { border: 1px solid #bdcec2; border-radius: 7px; background: white; color: inherit; }
+    button { padding: 6px 11px; cursor: pointer; }
+    button:hover { background: #f1f6ef; }
+    #play { min-width: 4em; }
+    .field { display: grid; gap: 6px; margin-top: 18px; }
+    .field label { font-size: 14px; font-weight: 600; }
+    .field :is(select, input) { width: 100%; min-height: 42px; padding: 6px 9px; }
+    .field :disabled { opacity: .62; }
+    .help { margin-top: 6px; color: var(--muted); font-size: 13px; }
+    .text-switch { display: flex; align-items: center; gap: 7px; margin-top: 20px; cursor: pointer; }
+    .text-switch input { width: 17px; height: 17px; margin: 0; accent-color: var(--green); }
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+      white-space: nowrap;
+    }
+    @media (max-width: 700px) {
+      .header-inner, main { width: calc(100% - 32px); }
+      .workbench { grid-template-columns: minmax(0, 1fr); }
+      .settings { border-top: 1px solid var(--line); border-left: 0; }
+      .preview, .settings { padding: 16px; }
+      .stage { min-height: 248px; padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="header-inner">
+      <img src="../examples/nextjs/public/favicon.svg" alt="">
+      <strong>青梧 UI</strong>
+    </div>
+  </header>
+  <main>
+    <h1>加载动画</h1>
+    <p class="intro">预览圆形拆合，搭配可选的加载提示。</p>
+
+    <div class="workbench">
+      <section class="preview" aria-labelledby="preview-heading">
+        <h2 id="preview-heading">实时预览</h2>
+        <div class="stage">
+          <div class="loading" role="status">
+            <span id="announcement" class="sr-only">正在加载，请稍候…</span>
+            <svg class="graphic" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
+              <g id="split">
+                <circle id="whole-circle" cx="60" cy="60" r="31"/>
+                <g id="pieces" hidden></g>
+              </g>
+              <g id="orbit" hidden>
+                <circle cx="60" cy="60" r="28" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
+                <g id="orbit-dots">
+                  <circle cx="60" cy="32" r="6"/>
+                  <circle cx="60" cy="88" r="4" opacity=".5"/>
+                </g>
+              </g>
+            </svg>
+            <div class="caption" id="caption" aria-hidden="true">
+              <span class="caption-width" id="caption-width">正在加载，请稍候…</span>
+              <span class="caption-visible" id="caption-visible"></span>
+            </div>
+          </div>
+        </div>
+        <div class="playback">
+          <button id="play" type="button">暂停</button>
+          <button id="replay" type="button">重播</button>
+          <label class="sr-only" for="timeline">单轮播放位置</label>
+          <input id="timeline" type="range" min="0" max="2.6" step=".01" value="0">
+          <output id="time" for="timeline" aria-hidden="true">0.0 秒</output>
+        </div>
+      </section>
+
+      <section class="settings" aria-labelledby="settings-heading">
+        <h2 id="settings-heading">预览设置</h2>
+        <div class="field">
+          <label for="graphic-mode">SVG 动画</label>
+          <select id="graphic-mode" aria-describedby="graphic-help">
+            <option value="split">圆形随机拆合（默认）</option>
+            <option value="orbit">双点环绕（自定义示例）</option>
+          </select>
+        </div>
+        <p class="help" id="graphic-help">每轮切出大小不同的碎片，各自以不同速度归位。</p>
+        <label class="text-switch"><input id="show-caption" type="checkbox" checked> 显示下方文字</label>
+        <div class="field">
+          <label for="caption-text">提示文字</label>
+          <input id="caption-text" type="text" maxlength="60" value="正在加载，请稍候…">
+        </div>
+        <div class="field">
+          <label for="caption-mode">文字动画</label>
+          <select id="caption-mode">
+            <option value="typewriter">打字机（默认）</option>
+            <option value="fade">淡入</option>
+            <option value="static">静态</option>
+          </select>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script src="dist/loading.js"></script>
+</body>
+</html>

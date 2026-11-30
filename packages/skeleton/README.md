@@ -1,5 +1,7 @@
 # @qingwu-ui/skeleton
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **运行时测量自动骨架屏** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **运行时测量**：挂载即按目标元素实际尺寸就地生成骨架（in-place measurement），复杂布局可选 portal 浮层覆盖

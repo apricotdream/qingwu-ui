@@ -1,5 +1,7 @@
 # @qingwu-ui/notifications
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **通知铃铛组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **未读红点徽标**：`unreadCount > 0` 时铃铛右上角弹入红点（纯点，不带数字）

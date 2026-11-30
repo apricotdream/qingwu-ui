@@ -668,6 +668,116 @@ export const COMPONENT_SECTIONS: DocSection[] = [
     icon: ICON_CALENDAR,
     pages: [
       {
+        href: "/demo/flowchart",
+        title: "Flowchart 流程图",
+        en: "Flowchart",
+        desc: "Beta：JSON 驱动的分支流程，六种图形、手绘风、折叠展开、激活锁定与节点定位。",
+        keywords: ["流程图", "flowchart", "workflow", "节点", "手绘", "JSON", "分支", "beta"],
+        icon: ICON_LIST,
+        api: [
+          {
+            title: "Flowchart 配置",
+            props: [
+              {
+                name: "nodes / edges",
+                desc: "节点与有向连线数组，支持分支和汇合；暂不支持循环",
+                type: "FlowchartNode[] / FlowchartEdge[]",
+                default: "-",
+              },
+              {
+                name: "style",
+                desc: "商务风 / 仿手绘边框与幼圆字体",
+                type: '"business" | "sketch"',
+                default: '"business"',
+              },
+              {
+                name: "nodes[].shape",
+                desc: "圆角矩形、矩形、圆形、椭圆、菱形、平行四边形",
+                type: "FlowchartShape",
+                default: '"rounded"',
+              },
+              {
+                name: "nodes[].defaultExpanded",
+                desc: "初始展开下级分支；手动操作不覆盖此默认值",
+                type: "boolean",
+                default: "true",
+              },
+              {
+                name: "activeNode",
+                desc: "默认激活节点，未传时使用第一个节点",
+                type: "string",
+                default: "-",
+              },
+              {
+                name: "fixedNode",
+                desc: "锁定激活节点并展开其上游路径，优先于 activeNode",
+                type: "string",
+                default: "-",
+              },
+              {
+                name: "focusNode",
+                desc: "初始居中定位的节点，与激活锁定独立",
+                type: "string",
+                default: "-",
+              },
+              {
+                name: "height",
+                desc: "画布高度，数字表示 px",
+                type: "number | string",
+                default: '"460px"',
+              },
+            ],
+          },
+          {
+            title: "实例方法",
+            props: [
+              {
+                name: "setData / getData",
+                desc: "替换流程数据（支持 JSON 字符串） / 获取数据副本",
+                type: "(data: FlowchartData | string) / () => FlowchartData",
+                default: "-",
+              },
+              {
+                name: "setNodeShape",
+                desc: "设置指定节点图形",
+                type: "(id: string, shape: FlowchartShape) => void",
+                default: "-",
+              },
+              {
+                name: "setExpanded / isExpanded",
+                desc: "展开或收起指定节点的下级 / 读取当前状态",
+                type: "(id: string, expanded: boolean) => boolean / (id: string) => boolean",
+                default: "-",
+              },
+              {
+                name: "setActiveNode / setFixedNode",
+                desc: "切换激活 / 设置锁定节点，传 null 解除锁定",
+                type: "(id: string) => boolean / (id: string | null) => void",
+                default: "-",
+              },
+              {
+                name: "focusNode / fit",
+                desc: "定位到节点 / 适应画布",
+                type: "(id: string) => void / () => void",
+                default: "-",
+              },
+              {
+                name: "setStyle / setPaused",
+                desc: "切换风格 / 暂停或恢复流动",
+                type: "(style: FlowchartStyle) => void / (paused: boolean) => void",
+                default: "-",
+              },
+              {
+                name: "destroy",
+                desc: "移除 DOM 并清理监听器、ResizeObserver 与动画帧",
+                type: "() => void",
+                default: "-",
+              },
+            ],
+          },
+        ],
+      },
+      {
         href: "/demo/calendar-popup",
         title: "Calendar 日历",
         en: "Calendar",
@@ -1429,6 +1539,14 @@ export const COMPONENT_SECTIONS: DocSection[] = [
     icon: ICON_INFO,
     pages: [
       {
+        href: "/demo/tiptop",
+        title: "Tiptop 漫画气泡",
+        en: "Tiptop",
+        desc: "随容器空间自动向上或向下展示，也可固定方向，默认使用打字机动画。",
+        keywords: ["tiptop", "tooltip", "气泡", "漫画", "对话框", "打字机"],
+        icon: ICON_INFO,
+      },
+      {
         href: "/demo/toast",
         title: "Toast 轻提示",
         en: "Toast",
@@ -1456,6 +1574,14 @@ export const COMPONENT_SECTIONS: DocSection[] = [
           "焦点陷阱",
           "遮罩",
         ],
+        icon: ICON_INFO,
+      },
+      {
+        href: "/demo/modal",
+        title: "Modal 模态框",
+        en: "Modal",
+        desc: "从触发元素展开与收回，上下区固定，中间内容独立滚动，支持透明遮罩。",
+        keywords: ["模态框", "弹窗", "modal", "dialog", "滚动条", "透明遮罩", "响应式"],
         icon: ICON_INFO,
       },
       {

@@ -23,7 +23,8 @@
     "dist"
   ],
   "scripts": {
-    "build": "tsdown && node ../../tooling/build-css.mjs dist/style.css src/style.css",
+    "build": "tsdown && bun ../../tooling/build-css.ts dist/style.css src/style.css && bun run build:demo",
+    "build:demo": "bun build demo/main.ts --target=browser --format=iife --outfile=demo/dist/main.js",
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",

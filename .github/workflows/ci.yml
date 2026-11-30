@@ -58,6 +58,10 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.3.13
+
       - name: 检出代码（完整历史，密钥扫描需要）
         uses: actions/checkout@v4
         with:
@@ -74,4 +78,4 @@ jobs:
           chmod +x osv-scanner
           # 有漏洞时 osv-scanner 退出码为 1，交由门禁脚本按阈值决定是否失败
           ./osv-scanner --lockfile bun.lock --format json > osv.json || true
-          node .github/scripts/osv-gate.mjs osv.json 7.0
+          bun .github/scripts/osv-gate.ts osv.json 7.0

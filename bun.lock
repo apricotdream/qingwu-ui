@@ -6,6 +6,7 @@
       "name": "qingwu-ui",
       "devDependencies": {
         "@biomejs/biome": "^2.5.5",
+        "@types/node": "26.1.2",
         "lenis": "^1.3.26",
         "turbo": "^2.10.6",
         "typescript": "^7.0.2",
@@ -22,6 +23,8 @@
         "@qingwu-ui/calendar": "workspace:*",
         "@qingwu-ui/carousel": "workspace:*",
         "@qingwu-ui/confirm": "workspace:*",
+        "@qingwu-ui/flowchart": "workspace:*",
+        "@qingwu-ui/modal": "workspace:*",
         "@qingwu-ui/notifications": "workspace:*",
         "@qingwu-ui/scroll-fab": "workspace:*",
         "@qingwu-ui/search": "workspace:*",
@@ -29,6 +32,7 @@
         "@qingwu-ui/skeleton": "workspace:*",
         "@qingwu-ui/tag-input": "workspace:*",
         "@qingwu-ui/text-layout": "workspace:*",
+        "@qingwu-ui/tiptop": "workspace:*",
         "@qingwu-ui/toast": "workspace:*",
         "@qingwu-ui/upload": "workspace:*",
         "devicon": "^2.17.0",
@@ -216,6 +220,19 @@
         "vitest": "^4.1.12",
       },
     },
+    "packages/flowchart": {
+      "name": "@qingwu-ui/flowchart",
+      "version": "0.1.0-beta.0",
+      "devDependencies": {
+        "@qingwu-ui/tsconfig": "workspace:*",
+        "@size-limit/preset-small-lib": "^13.0.1",
+        "happy-dom": "^21.0.4",
+        "size-limit": "^13.0.1",
+        "tsdown": "^0.22.14",
+        "typescript": "^7.0.2",
+        "vitest": "^4.1.12",
+      },
+    },
     "packages/holiday-data": {
       "name": "@qingwu-ui/holiday-data",
       "version": "1.1.2",
@@ -225,6 +242,15 @@
         "tsdown": "^0.22.14",
         "typescript": "^7.0.2",
         "vitest": "^4.1.12",
+      },
+    },
+    "packages/modal": {
+      "name": "@qingwu-ui/modal",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@qingwu-ui/tsconfig": "workspace:*",
+        "tsdown": "^0.22.14",
+        "typescript": "^7.0.2",
       },
     },
     "packages/notifications": {
@@ -323,6 +349,15 @@
         "tsdown": "^0.22.14",
         "typescript": "^7.0.2",
         "vitest": "^4.1.12",
+      },
+    },
+    "packages/tiptop": {
+      "name": "@qingwu-ui/tiptop",
+      "version": "0.1.0",
+      "devDependencies": {
+        "@qingwu-ui/tsconfig": "workspace:*",
+        "tsdown": "^0.22.14",
+        "typescript": "^7.0.2",
       },
     },
     "packages/toast": {
@@ -671,7 +706,11 @@
 
     "@qingwu-ui/confirm": ["@qingwu-ui/confirm@workspace:packages/confirm"],
 
+    "@qingwu-ui/flowchart": ["@qingwu-ui/flowchart@workspace:packages/flowchart"],
+
     "@qingwu-ui/holiday-data": ["@qingwu-ui/holiday-data@workspace:packages/holiday-data"],
+
+    "@qingwu-ui/modal": ["@qingwu-ui/modal@workspace:packages/modal"],
 
     "@qingwu-ui/notifications": ["@qingwu-ui/notifications@workspace:packages/notifications"],
 
@@ -686,6 +725,8 @@
     "@qingwu-ui/tag-input": ["@qingwu-ui/tag-input@workspace:packages/tag-input"],
 
     "@qingwu-ui/text-layout": ["@qingwu-ui/text-layout@workspace:packages/text-layout"],
+
+    "@qingwu-ui/tiptop": ["@qingwu-ui/tiptop@workspace:packages/tiptop"],
 
     "@qingwu-ui/toast": ["@qingwu-ui/toast@workspace:packages/toast"],
 

@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>青梧编辑器 · 上标备注原型</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #172522;
+    --muted: #50645f;
+    --line: #dce6e1;
+    --accent: #126454;
+    --accent-deep: #0b5143;
+    --wash: #e5f3ec;
+    --surface: #fcfdfc;
+    font-family: "PingFang SC", "Microsoft YaHei", "Noto Sans SC", system-ui, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; color: var(--ink); background: #f2f6f4; }
+  button, textarea { font: inherit; }
+  button { cursor: pointer; color: inherit; }
+  button:focus-visible, textarea:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+  [hidden] { display: none !important; }
+  ::selection { color: #10352c; background: #cceadf; }
+  .masthead { background: var(--surface); border-bottom: 1px solid var(--line); }
+  .bar { width: min(1176px, calc(100% - 48px)); min-height: 68px; margin: auto; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .brand { display: flex; align-items: center; gap: 11px; font-size: 15px; font-weight: 700; }
+  .brand span { display: grid; place-items: center; width: 30px; height: 30px; border-radius: 8px; background: var(--accent-deep); color: white; font-size: 16px; }
+  .bar-label { color: var(--muted); font-size: 13px; }
+  main { width: min(1176px, calc(100% - 48px)); margin: 40px auto 52px; }
+  .intro { margin-bottom: 23px; }
+  h1 { margin: 0 0 8px; font-size: 29px; letter-spacing: -.035em; font-weight: 720; }
+  .intro p { margin: 0; color: var(--muted); font-size: 14px; line-height: 1.75; }
+  .workspace { display: grid; grid-template-columns: minmax(0, 1fr) 350px; background: white; border: 1px solid var(--line); border-radius: 14px; }
+  .editor-column { min-width: 0; display: flex; flex-direction: column; }
+  .rail { min-height: 54px; border-bottom: 1px solid var(--line); padding: 9px 19px; display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+  .rail strong, .exports h2 { font-size: 14px; margin: 0; }
+  .button { padding: 7px 11px; border: 1px solid var(--line); border-radius: 7px; background: white; color: var(--ink); font-size: 13px; line-height: 1.4; }
+  .button:hover { background: var(--wash); border-color: #aed0bf; }
+  .button.primary { color: white; background: var(--accent); border-color: var(--accent); }
+  .button.primary:hover { background: var(--accent-deep); border-color: var(--accent-deep); }
+  .button.danger { color: #9c332b; }
+  .button.danger:hover { color: #852820; background-color: #fff0ed; border-color: #e6bcb5; }
+  .paper { padding: 58px clamp(26px, 5vw, 69px) 48px; min-height: 414px; }
+  .paper h2 { margin: 0 0 30px; font-size: 25px; letter-spacing: -.035em; line-height: 1.5; }
+  .body-text { margin: 0; font-size: 17px; line-height: 2.25; overflow-wrap: anywhere; }
+  .body-text + .body-text { margin-top: 17px; }
+  .marked { text-decoration: underline dotted #62a795 1px; text-underline-offset: 4px; }
+  sup { font-size: 0; margin-inline: 3px 2px; line-height: 0; vertical-align: super; }
+  .marker { min-width: 21px; height: 21px; border: 1px solid #a9cebd; border-radius: 6px; padding: 0 4px; font-size: 12px; font-weight: 700; line-height: 19px; background: #edf8f2; color: var(--accent-deep); vertical-align: baseline; }
+  .marker:hover, .marker[aria-expanded="true"] { color: white; background: var(--accent); border-color: var(--accent); }
+  .editor-footer { margin-top: auto; min-height: 47px; padding: 12px 19px; border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; line-height: 1.6; }
+  .exports { min-width: 0; border-left: 1px solid var(--line); padding: 21px; background: #f9fbfa; border-radius: 0 14px 14px 0; }
+  .exports h2 { margin-bottom: 15px; }
+  .modes { display: flex; background: #eef3ef; border-radius: 8px; padding: 4px; gap: 3px; }
+  .mode { background: transparent; flex: 1; border: 1px solid transparent; border-radius: 6px; padding: 7px 5px; color: var(--muted); font-size: 13px; }
+  .mode:hover { color: var(--accent-deep); }
+  .mode[aria-pressed="true"] { color: var(--accent-deep); background: white; border-color: var(--line); font-weight: 650; }
+  .format-help { color: var(--muted); font-size: 12px; line-height: 1.65; margin: 12px 0 14px; min-height: 2em; }
+  .export-content { border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); padding: 17px 0; min-height: 204px; }
+  .export-content h3 { margin: 0 0 9px; font-size: 14px; }
+  .export-content p { margin: 0 0 9px; line-height: 1.8; font-size: 13px; overflow-wrap: anywhere; }
+  .export-content p:last-child { margin-bottom: 0; }
+  .parenthetical { color: var(--accent-deep); }
+  .export-actions { margin-top: 16px; display: flex; gap: 9px; align-items: center; }
+  .export-actions output { color: var(--muted); font-size: 12px; }
+  .speech { position: fixed; z-index: 4; isolation: isolate; width: min(260px, calc(100vw - 24px)); border: 1px solid #a9cebd; border-radius: 12px; padding: 12px 14px; background: #f3fbf6; box-shadow: 0 3px 8px #174d3a14; color: #214438; overflow-wrap: anywhere; }
+  .speech::after { content: ""; position: absolute; left: calc(var(--tail, 18px) - 7px); bottom: -7px; width: 12px; height: 12px; background: inherit; border-right: 1px solid #a9cebd; border-bottom: 1px solid #a9cebd; transform: rotate(45deg); z-index: -1; }
+  .speech.below::after { top: -7px; bottom: auto; transform: rotate(225deg); }
+  .speech strong { display: block; color: var(--accent-deep); font-size: 12px; margin-bottom: 4px; }
+  .speech span { display: block; font-size: 13px; line-height: 1.65; white-space: pre-wrap; max-height: 28vh; overflow: auto; }
+  .toolbar, .bubble-more-menu, .note-form { background: white; border: 1px solid var(--line); border-radius: 10px; box-shadow: 0 3px 8px #18332c15; }
+  .toolbar { position: fixed; z-index: 5; padding: 5px; }
+  .bubble-row { display: flex; align-items: center; gap: 2px; }
+  .bubble-button { display: grid; place-items: center; width: 34px; min-width: 0; min-height: 34px; padding: 3px 6px; border: 0; border-radius: 6px; background: transparent; font-size: 15px; line-height: 1; }
+  .bubble-button:not(:disabled):hover, .bubble-button[aria-expanded="true"] { background: var(--wash); color: var(--accent-deep); }
+  .bubble-button:disabled, .bubble-option:disabled { cursor: default; color: #62716d; }
+  .bubble-button.ai { color: var(--accent); }
+  .bubble-button.more { font-size: 19px; }
+  .bubble-divider { height: 20px; flex: 0 0 1px; margin: 0 4px; background: var(--line); }
+  .bubble-more-menu, .note-form { position: fixed; z-index: 6; }
+  .bubble-more-menu { width: 170px; padding: 5px; overflow-y: auto; }
+  .bubble-option { width: 100%; display: flex; align-items: center; gap: 9px; padding: 7px 8px; border: 0; border-radius: 6px; background: transparent; text-align: left; font-size: 13px; }
+  .bubble-option:not(:disabled):hover, .bubble-option.feature { background: var(--wash); color: var(--accent-deep); }
+  .bubble-option.feature { font-weight: 650; }
+  .option-icon { display: inline-grid; place-items: center; width: 19px; font-size: 14px; }
+  .note-form { width: min(314px, calc(100vw - 24px)); padding: 14px; overflow-y: auto; }
+  .note-form label { display: block; font-size: 14px; font-weight: 650; margin-bottom: 3px; }
+  .excerpt { display: block; color: var(--muted); font-size: 12px; margin-bottom: 9px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  textarea { display: block; width: 100%; min-height: 83px; padding: 9px 10px; border: 1px solid #b9cec3; border-radius: 7px; resize: vertical; background: #fff; color: var(--ink); line-height: 1.55; font-size: 14px; }
+  .form-actions { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 10px; }
+  .form-actions div { display: flex; gap: 7px; margin-left: auto; }
+  .error { color: #9c332b; margin: 6px 0 0; font-size: 12px; }
+  @media (max-width: 830px) {
+    .workspace { grid-template-columns: minmax(0, 1fr); }
+    .exports { border-left: 0; border-top: 1px solid var(--line); border-radius: 0 0 14px 14px; }
+  }
+  @media (max-width: 480px) {
+    .bar, main { width: calc(100% - 28px); }
+    .bar { min-height: 56px; }
+    main { margin: 25px auto; }
+    h1 { font-size: 25px; }
+    .paper { padding: 46px 19px 36px; min-height: 0; }
+    .paper h2 { margin-bottom: 15px; font-size: 22px; }
+    .body-text { font-size: 16px; }
+    .marker { min-width: 25px; height: 25px; line-height: 23px; }
+    .exports { padding: 17px; }
+  }
+</style>
+</head>
+<body>
+<header class="masthead">
+  <div class="bar">
+    <div class="brand"><span aria-hidden="true">梧</span>青梧编辑器</div>
+    <div class="bar-label">交互原型</div>
+  </div>
+</header>
+<main>
+  <div class="intro">
+    <h1>文字上标备注</h1>
+    <p>选中文字添加备注。悬停或轻触数字上标，即可查看说明。</p>
+  </div>
+  <div class="workspace">
+    <section class="editor-column" aria-labelledby="edit-label">
+      <div class="rail">
+        <strong id="edit-label">文档编辑</strong>
+        <button class="button" id="try" type="button">试着添加一条</button>
+      </div>
+      <article class="paper">
+        <h2>电机选型说明</h2>
+        <div id="editor"></div>
+      </article>
+      <div class="editor-footer" id="editor-status" role="status">选中文字后，在气泡菜单的「更多」里选择「上标备注」。</div>
+    </section>
+    <aside class="exports" aria-labelledby="export-label">
+      <h2 id="export-label">导出预览</h2>
+      <div class="modes">
+        <button class="mode" data-mode="text" type="button" aria-pressed="true">括号说明</button>
+        <button class="mode" data-mode="html" type="button" aria-pressed="false">HTML 上标</button>
+      </div>
+      <p class="format-help" id="format-help"></p>
+      <div class="export-content" id="preview"></div>
+      <div class="export-actions">
+        <button class="button primary" type="button" id="download">下载样例</button>
+        <output id="export-status" aria-live="polite"></output>
+      </div>
+    </aside>
+  </div>
+</main>
+<div class="speech" id="speech" role="tooltip" hidden><strong></strong><span></span></div>
+<div class="toolbar" id="toolbar" role="toolbar" aria-label="选区气泡菜单" hidden>
+  <div class="bubble-row">
+    <button class="bubble-button" type="button" title="加粗" disabled><b>B</b></button>
+    <button class="bubble-button" type="button" title="斜体" disabled><i>I</i></button>
+    <button class="bubble-button" type="button" title="下划线" disabled><u>U</u></button>
+    <button class="bubble-button" type="button" title="删除线" disabled><s>S</s></button>
+    <button class="bubble-button" type="button" title="行内代码" disabled>‹›</button>
+    <span class="bubble-divider" aria-hidden="true"></span>
+    <button class="bubble-button ai" type="button" title="写作助手" disabled>✧</button>
+    <span class="bubble-divider" aria-hidden="true"></span>
+    <button class="bubble-button more" id="bubble-more" type="button" title="更多" aria-label="更多" aria-controls="bubble-more-menu" aria-expanded="false">⋯</button>
+  </div>
+  <div class="bubble-more-menu" id="bubble-more-menu" hidden>
+    <button class="bubble-option" type="button" disabled><span class="option-icon" aria-hidden="true">◈</span>高亮</button>
+    <button class="bubble-option" type="button" disabled><span class="option-icon" aria-hidden="true">↗</span>链接</button>
+    <button class="bubble-option feature" id="edit-note" type="button" aria-controls="note-form"><span class="option-icon" aria-hidden="true">x²</span>上标备注</button>
+    <button class="bubble-option" type="button" disabled><span class="option-icon" aria-hidden="true">⊞</span>表格</button>
+    <button class="bubble-option" type="button" disabled><span class="option-icon" aria-hidden="true">▧</span>复制</button>
+    <button class="bubble-option" type="button" disabled><span class="option-icon" aria-hidden="true">⌕</span>搜索</button>
+  </div>
+  <form class="note-form" id="note-form" hidden>
+    <label for="note-text" id="form-label">添加备注</label>
+    <span class="excerpt" id="excerpt"></span>
+    <textarea id="note-text" rows="3" maxlength="500" placeholder="输入说明或备注"></textarea>
+    <p class="error" id="form-error" role="alert" hidden>请输入备注内容。</p>
+    <div class="form-actions">
+      <button class="button danger" id="delete-note" type="button" hidden>删除备注</button>
+      <div>
+        <button class="button" id="cancel" type="button">取消</button>
+        <button class="button primary" type="submit">保存备注</button>
+      </div>
+    </div>
+  </form>
+</div>
+<script src="dist/editor-superscript-note.js"></script>
+</body>
+</html>

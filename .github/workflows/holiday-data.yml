@@ -35,7 +35,7 @@ jobs:
           if git diff --quiet -- packages/holiday-data; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
           else
-            node packages/holiday-data/scripts/bump.mjs
+            bun packages/holiday-data/scripts/bump.ts
             bun install
             echo "changed=true" >> "$GITHUB_OUTPUT"
           fi

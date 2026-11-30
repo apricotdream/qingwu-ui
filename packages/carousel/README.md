@@ -1,5 +1,7 @@
 # @qingwu-ui/carousel
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **轮播图 / Hero 组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **双层图分层入场** —— 左侧视觉由「背景图 + 角色透明图」两层构成：背景先从左往右滑入（700ms），角色随后淡入上移（700ms 后启动），先搭舞台、再交代信息

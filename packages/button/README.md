@@ -1,5 +1,7 @@
 # @qingwu-ui/button
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **胶囊形按钮组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - **四种形态**：`default` / `primary` / `amber` / `icon`（图标按钮）

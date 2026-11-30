@@ -1,7 +1,7 @@
 import { resolve } from "node:path";
 import type { NextConfig } from "next";
 
-// GitHub Pages 静态导出模式：由 pages-export.mjs 以 PAGES_EXPORT=1 触发
+// GitHub Pages 静态导出模式：由 pages-export.ts 以 PAGES_EXPORT=1 触发
 const isPagesExport = process.env.PAGES_EXPORT === "1";
 
 const nextConfig: NextConfig = {
@@ -13,6 +13,7 @@ const nextConfig: NextConfig = {
         basePath: "/qingwu-ui",
         trailingSlash: true,
         images: { unoptimized: true },
+        typescript: { tsconfigPath: "tsconfig.export.json" },
       }
     : {}),
   webpack: (config) => {

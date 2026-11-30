@@ -1,0 +1,11 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "noEmit": false,
+    "allowImportingTsExtensions": false,
+    "noEmitOnError": true,
+    "rootDir": "scripts",
+    "outDir": ".cache/tools"
+  },
+  "include": ["scripts/build.ts"]
+}

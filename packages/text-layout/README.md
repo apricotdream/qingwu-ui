@@ -1,5 +1,7 @@
 # @qingwu-ui/text-layout
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **文本排版引擎** —— 框架无关，纯 TypeScript + Canvas 测量，零依赖。受 Pretext 启发的两阶段布局（prepare / layout）。
 
 - **Canvas 测量**：Unicode 感知的断行（CJK / 拉丁混合），不依赖浏览器原生 API 的差异

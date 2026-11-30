@@ -63,7 +63,7 @@ jobs:
         env:
           RELEASE_PACKAGES: ${{ inputs.packages }}
         run: |
-          node --test tooling/publish-check/index.test.mjs
+          bun test tooling/publish-check/index.test.ts
           if [ -z "$RELEASE_PACKAGES" ]; then
             bun run release
           else
@@ -72,13 +72,13 @@ jobs:
               filters+=("--filter=@qingwu-ui/${package#@qingwu-ui/}")
             done
             bunx turbo build "${filters[@]}"
-            bun tooling/publish-check/index.mjs $RELEASE_PACKAGES
+            bun tooling/publish-check/index.ts $RELEASE_PACKAGES
           fi
 
       - id: pub
-        run: bun tooling/ci-publish/index.mjs ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.packages }}
+        run: bun tooling/ci-publish/index.ts ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.packages }}
 
       # 发布成功后补阿里源同步；公司私服（proxy 上游=npmmirror）随之命中
       - name: Sync npmmirror
         if: ${{ !inputs.dry_run && steps.pub.outputs.published != '' }}
-        run: bun tooling/npmmirror-sync/index.mjs ${{ steps.pub.outputs.published }}
+        run: bun tooling/npmmirror-sync/index.ts ${{ steps.pub.outputs.published }}

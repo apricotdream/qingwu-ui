@@ -43,24 +43,29 @@ Full docs (install / props / AI providers / clipper extension) in [`packages/ai-
 
 | Package | What it is | Version |
 |---|---|---|
-| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI rich-text editor (Tiptap + React 19) + Web Clipper extension | 0.9.0-beta.18 |
-| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | Self-rendering calendar: lunar dates / solar terms / holidays / almanac | 0.9.1-beta.0 |
-| [`@qingwu-ui/search`](./packages/search/README.md) | Search box / command palette: typewriter placeholders, keyboard nav, categories | 0.9.0-beta |
-| [`@qingwu-ui/select`](./packages/select/README.md) | Dropdown select: accordion stagger animation, adaptive flip, viewport height clamping | 0.9.0-beta.4 |
-| [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast notifications: ARIA live region, promise chaining, queue management | 0.9.0-beta |
-| [`@qingwu-ui/upload`](./packages/upload/README.md) | Image upload: drag & drop / button trigger, client-side compression (original / WebP / AVIF) | 0.9.0-beta |
-| [`@qingwu-ui/button`](./packages/button/README.md) | Pill-shaped button: default / primary / amber / icon | 0.9.0-beta |
-| [`@qingwu-ui/tag-input`](./packages/tag-input/README.md) | Quick tag insertion: shortcut bar + controlled / uncontrolled modes | 0.9.0-beta |
-| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | Notification bell: unread red-dot badge, accordion stagger panel, unread bell-ring swing | 0.9.0-beta.1 |
-| [`@qingwu-ui/action-menu`](./packages/action-menu/README.md) | Radial action menu: fan-out reveal, FAB / custom trigger | 0.9.0-beta |
-| [`@qingwu-ui/skeleton`](./packages/skeleton/README.md) | Runtime-measured auto skeleton, snapshot-to-static-HTML (SSR) | 0.9.0-beta |
-| [`@qingwu-ui/text-layout`](./packages/text-layout/README.md) | Text layout engine: Canvas measurement, virtual scroll heights, multi-line truncation | 0.9.0-beta |
-| [`@qingwu-ui/carousel`](./packages/carousel/README.md) | Carousel / hero: layered two-image entrance (background slides in first, character fades up after), staggered text lines, thumbnail nav | 0.9.2-beta |
-| [`@qingwu-ui/avatar`](./packages/avatar/README.md) | Framework-agnostic avatar editor: click to crop, drag / zoom / rotate / radius controls, local Blob & dataURL export | 0.9.0-beta.1 |
-| [`@qingwu-ui/confirm`](./packages/confirm/README.md) | Confirmation dialog: morphs from the trigger control, elastic same-origin transition, async confirm with loading state, mutual-exclusion singleton | 0.9.0-beta |
-| [`@qingwu-ui/scroll-fab`](./packages/scroll-fab/README.md) | Floating scroll fab: hold-to-ring mode flip (to-bottom/to-top), pluggable Lenis, ginkgo custom shape, single-mode/threshold visibility/onScroll | 0.9.0-beta.3 |
+| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI rich-text editor (Tiptap + React 19) + Web Clipper extension | 1.3.0 |
+| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | Self-rendering calendar: lunar dates / solar terms / holidays / almanac | 1.3.0 |
+| [`@qingwu-ui/search`](./packages/search/README.md) | Search box / command palette: typewriter placeholders, keyboard nav, categories | 1.0.1 |
+| [`@qingwu-ui/select`](./packages/select/README.md) | Dropdown select: accordion stagger animation, adaptive flip, viewport height clamping | 1.0.0 |
+| [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast notifications: ARIA live region, promise chaining, queue management | 1.0.0 |
+| [`@qingwu-ui/upload`](./packages/upload/README.md) | Image upload: drag & drop / button trigger, client-side compression (original / WebP / AVIF) | 1.1.0 |
+| [`@qingwu-ui/button`](./packages/button/README.md) | Pill-shaped button: default / primary / amber / icon | 1.0.0 |
+| [`@qingwu-ui/tag-input`](./packages/tag-input/README.md) | Quick tag insertion: shortcut bar + controlled / uncontrolled modes | 1.0.0 |
+| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | Notification bell: unread red-dot badge, accordion stagger panel, unread bell-ring swing | 1.0.0 |
+| [`@qingwu-ui/action-menu`](./packages/action-menu/README.md) | Radial action menu: fan-out reveal, FAB / custom trigger | 1.0.0 |
+| [`@qingwu-ui/skeleton`](./packages/skeleton/README.md) | Runtime-measured auto skeleton, snapshot-to-static-HTML (SSR) | 1.0.0 |
+| [`@qingwu-ui/text-layout`](./packages/text-layout/README.md) | Text layout engine: Canvas measurement, virtual scroll heights, multi-line truncation | 1.0.0 |
+| [`@qingwu-ui/carousel`](./packages/carousel/README.md) | Carousel / hero: layered two-image entrance (background slides in first, character fades up after), staggered text lines, thumbnail nav | 1.0.1 |
+| [`@qingwu-ui/avatar`](./packages/avatar/README.md) | Framework-agnostic avatar editor: click to crop, drag / zoom / rotate / radius controls, local Blob & dataURL export | 1.0.0 |
+| [`@qingwu-ui/confirm`](./packages/confirm/README.md) | Confirmation dialog: morphs from the trigger control, elastic same-origin transition, async confirm with loading state, mutual-exclusion singleton | 1.0.0 |
+| [`@qingwu-ui/scroll-fab`](./packages/scroll-fab/README.md) | Floating scroll fab: hold-to-ring mode flip (to-bottom/to-top), pluggable Lenis, ginkgo custom shape, single-mode/threshold visibility/onScroll | 1.0.0 |
+| [`@qingwu-ui/flowchart`](./packages/flowchart/README.md) | Interactive JSON flowcharts with branching, business and hand-drawn styles, zoom, and node navigation | 0.1.0-beta.0 |
+| [`@qingwu-ui/holiday-data`](./packages/holiday-data/README.md) | Chinese holiday schedules and sourced festival data with offline JSON | 1.1.2 |
+| [`@qingwu-ui/modal`](./packages/modal/README.md) | Responsive modal with anchored transitions, fixed header and footer, and a transparent backdrop | 0.1.0 |
+| [`@qingwu-ui/tiptop`](./packages/tiptop/README.md) | Comic-style tooltip with placement and animation options | 0.1.0 |
+| [`@qingwu-ui/tokens`](./packages/tokens/README.md) | CSS design tokens for spacing, border radius, and typography | 1.0.0 |
 
-> **Versioning**: all `@qingwu-ui/*` packages share the same major.minor line (currently **0.9**); each package carries its own `-beta.N` patch increment, with API compatibility kept within the major line.
+> The table lists each package's current npm version.
 
 ## Install
 
@@ -213,10 +218,10 @@ Tech baseline: TypeScript 7 · tsdown (Rolldown) · Bun + Turborepo · Biome · 
 
 ## Release
 
-Semantic versioning, manually maintained. **All packages share one version** (packages without changes simply align their version).
+Each package uses semantic versioning. Check that the version in its package.json matches the first CHANGELOG entry before publishing.
 
 ```bash
-# 1) bump each package version (package.json + CHANGELOG head)
+# 1) bump the version of each package being published (package.json and CHANGELOG head)
 # 2) build all + run publish-check
 bun run release
 ```

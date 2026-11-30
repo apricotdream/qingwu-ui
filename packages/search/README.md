@@ -1,5 +1,7 @@
 # @qingwu-ui/search
 
+查看源码、反馈问题或参与贡献。 [GitHub](https://github.com/apricotdream/qingwu-ui) · [Gitee](https://gitee.com/apricotdream/qingwu-ui)
+
 [青梧UI](https://github.com/apricotdream/qingwu-ui) 的 **搜索框 / 命令面板组件** —— 框架无关，纯 DOM + CSS，零依赖。
 
 - 自渲染：触发条 → 模态面板 → 结果列表 → toast，一行 `new SearchBox(el)` 即用

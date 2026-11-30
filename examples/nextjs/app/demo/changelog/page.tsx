@@ -3,6 +3,43 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "0.1.0",
+    date: "2026-11-29",
+    tag: "tiptop",
+    changes: [
+      {
+        type: "feat",
+        text: "新增 Tiptop 漫画气泡，支持悬停、键盘聚焦和点按固定。气泡可按容器可用空间自动上下翻转，也可固定方向。默认逐字显示，可切换淡入或关闭动画。",
+      },
+    ],
+  },
+  {
+    version: "0.1.0",
+    date: "2026-11-29",
+    tag: "modal",
+    changes: [
+      {
+        type: "feat",
+        text: "新增 Modal 模态框。从触发元素展开，关闭时收回并恢复焦点。头部和底部固定，中间内容独立滚动，支持响应式布局、隐藏滚动条与透明遮罩。",
+      },
+      {
+        type: "feat",
+        text: "支持独立自定义头部与底部的内容、对齐和排列方向，也可随时隐藏或恢复。设置 disabled 会关闭已打开的弹窗并阻止再次打开，恢复后可继续使用。",
+      },
+    ],
+  },
+  {
+    version: "1.1.0",
+    date: "2026-11-22",
+    tag: "upload",
+    changes: [
+      {
+        type: "feat",
+        text: "新增 dropzoneStyle，可分别设置桌面和移动端上传框的边框与宽高比。imageAspectRatio 在压缩和上传前校验原图比例，覆盖选图、拖拽和 URL 导入。",
+      },
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-11-20",
     tag: "ai-editor",
@@ -25,6 +62,79 @@ const VERSIONS = [
       {
         type: "improve",
         text: "日历新增范围背景标记与日期记事，保留节日名称和休／工角标。记事在确认时统一提交并触发回调，取消时丢弃草稿；同月选择和编辑只更新相关日期格。",
+      },
+    ],
+  },
+  {
+    version: "1.2.2",
+    date: "2026-11-19",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "fix",
+        text: "修复手输反引号后的行内代码显示和 Lenis 页面中的语言列表滚动，补齐 CSS、Markdown 等代码块高亮样式。",
+      },
+    ],
+  },
+  {
+    version: "1.2.1",
+    date: "2026-11-19",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "fix",
+        text: "正文链接使用强调色和常驻下划线，修复复制或粘贴长链接时编辑气泡提前关闭的问题。",
+      },
+    ],
+  },
+  {
+    version: "1.2.0",
+    date: "2026-11-17",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "feat",
+        text: "HTML 和 Markdown 支持下载内嵌正文图片的单文件，新增 Word 导出，可在同一份文档中编辑文字和图片。",
+      },
+    ],
+  },
+  {
+    version: "1.1.10",
+    date: "2026-11-16",
+    tag: "ai-editor",
+    changes: [{ type: "fix", text: "修复任务列表中复选框与正文分行，长文本可在复选框右侧换行。" }],
+  },
+  {
+    version: "1.1.9",
+    date: "2026-11-10",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "fix",
+        text: "改善思考耗尽输出额度时的提示，思考过程与正文分别流式展示。未选中文字时，AI 操作可读取保留结构的完整 Markdown。",
+      },
+    ],
+  },
+  {
+    version: "1.1.2",
+    date: "2026-11-06",
+    tag: "holiday-data",
+    changes: [{ type: "improve", text: "同步已公布的 2027 年放假调休安排和公告来源。" }],
+  },
+  {
+    version: "1.1.8",
+    date: "2026-10-31",
+    tag: "ai-editor",
+    changes: [{ type: "fix", text: "修复中文加粗解析，统一标题层级和字数展示。" }],
+  },
+  {
+    version: "0.1.0-beta.0",
+    date: "2026-10-30",
+    tag: "flowchart",
+    changes: [
+      {
+        type: "feat",
+        text: "新增 Flowchart 测试版，从 JSON 节点、连线生成支持分支与汇合的流程图，提供商务和手绘样式、六种节点形状，以及缩放、折叠和节点定位。",
       },
     ],
   },

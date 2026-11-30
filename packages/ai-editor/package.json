@@ -35,8 +35,7 @@
     "dist/assets",
     "dist/editor",
     "dist/components",
-    "scripts/cli.mjs",
-    "scripts/copy-assets.mjs",
+    "dist/*.mjs",
     "README.md",
     "LICENSE"
   ],
@@ -44,9 +43,11 @@
     "*.css"
   ],
   "scripts": {
-    "dev": "vite",
-    "build": "vite build --config vite.config.lib.ts && tsc -p tsconfig.build.json",
-    "build:app": "tsc && vite build",
+    "dev": "bun run build:preview-worker && vite",
+    "build": "vite build --config vite.config.lib.ts && tsc -p tsconfig.build.json && bun run build:cli",
+    "build:cli": "bun build scripts/cli.ts --target=node --format=esm --outfile=dist/cli.mjs && bun build scripts/copy-assets.ts --target=node --format=esm --outfile=dist/copy-assets.mjs",
+    "build:app": "bun run build:preview-worker && tsc && vite build",
+    "build:preview-worker": "bun build tooling/preview-sw.ts --target=browser --format=iife --outfile=public/preview-sw.js",
     "preview": "vite preview",
     "test": "vitest run",
     "test:watch": "vitest",
@@ -100,7 +101,7 @@
     "xgplayer": "^3.0.26"
   },
   "bin": {
-    "qingwu-ai-editor": "scripts/cli.mjs"
+    "qingwu-ai-editor": "dist/cli.mjs"
   },
   "devDependencies": {
     "@ai-sdk/openai": "^4.0.18",
