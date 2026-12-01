@@ -1,2 +1,2 @@
-export type { ButtonOptions, ButtonVariant } from "./button";
+export type { ButtonCelebration, ButtonOptions, ButtonVariant } from "./button";
 export { Button } from "./button";

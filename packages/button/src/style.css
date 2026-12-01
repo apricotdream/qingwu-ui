@@ -37,6 +37,12 @@
   box-shadow: none;
 }
 
+.qw-btn[aria-busy="true"] {
+  cursor: progress;
+  transform: none;
+  box-shadow: none;
+}
+
 .qw-btn:disabled {
   opacity: 0.4;
   cursor: not-allowed;

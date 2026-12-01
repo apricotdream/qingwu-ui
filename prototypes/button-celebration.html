@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>按钮庆祝动效 · 青梧 UI 原型</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <link rel="stylesheet" href="../packages/button/src/style.css">
+  <style>
+    :root {
+      color-scheme: light;
+      --qw-space-2: .5rem;
+      --qw-space-5: 1.25rem;
+      --qw-text-md: .9375rem;
+      --ink: #192f29;
+      --muted: #52665e;
+      --line: #d7e4dc;
+      --accent: #17674f;
+      font-family: "Microsoft YaHei", "PingFang SC", system-ui, sans-serif;
+      color: var(--ink);
+      background: #f4f7f2;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, p { margin: 0; }
+    body { line-height: 1.6; }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .site-header { background: #fff; border-bottom: 1px solid var(--line); }
+    .site-header-inner, main { width: min(800px, 100% - 40px); margin-inline: auto; }
+    .site-header-inner { display: flex; align-items: center; gap: 10px; min-height: 60px; }
+    .site-header-inner img { width: 26px; height: 26px; }
+    .site-header-inner span { margin-left: auto; color: var(--muted); font-size: 13px; }
+    main { margin-block: clamp(36px, 8vh, 86px) 36px; }
+    h1 { font-size: clamp(28px, 5vw, 44px); letter-spacing: -.04em; line-height: 1.18; }
+    .intro { margin-top: 10px; color: var(--muted); }
+    .preview { margin-top: 26px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; background: #fff; }
+    .preview-controls { padding: 16px 24px; border-bottom: 1px solid var(--line); }
+    fieldset { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; border: 0; padding: 0; margin: 0; }
+    legend { float: left; margin-right: 10px; padding: 0; font-size: 13px; font-weight: 700; }
+    .option { position: relative; cursor: pointer; }
+    .option input { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; margin: 0; cursor: inherit; }
+    .option span { display: block; padding: 7px 12px; border-radius: 999px; color: var(--muted); font-size: 13px; }
+    .option input:checked + span { background: #e7f3ea; color: #134f3d; font-weight: 700; }
+    .option input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .option input:hover + span { background: #eef4ed; }
+    @media (prefers-reduced-motion: reduce) { .qw-btn { transition: none; } }
+    .preview-stage {
+      display: grid;
+      place-items: center;
+      min-height: clamp(200px, 34vh, 320px);
+      background: #eaf2e9;
+    }
+    .qw-btn-primary { min-width: 130px; background-color: var(--accent); }
+    .qw-btn-primary:hover { background-color: #1e795e; box-shadow: 0 6px 20px #17674f24; }
+    .qw-btn-primary:active { background-color: #125240; }
+    .qw-btn[aria-busy="true"] { opacity: .62; }
+    .preview-status { display: flex; align-items: center; justify-content: space-between; gap: 10px 16px; flex-wrap: wrap; padding: 15px 24px; border-top: 1px solid var(--line); }
+    .readout { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+    .readout::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: #87988f; }
+    .readout[data-phase="playing"]::before { background: #a05c19; }
+    .readout[data-phase="done"]::before { background: #167651; }
+    .count { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
+    .page-actions { margin-top: 14px; display: flex; justify-content: flex-end; }
+    .page-actions .qw-btn { background: #e7eee6; color: #24463a; font-size: 13px; }
+    .page-actions .qw-btn:hover { background: #dce9df; }
+    .preview-dialog { width: min(400px, 100% - 40px); padding: 24px; border: 1px solid var(--line); border-radius: 16px; color: var(--ink); background: #fff; }
+    .preview-dialog::backdrop { background: #10231b67; }
+    .preview-dialog h2 { margin: 0 0 10px; font-size: 20px; }
+    .dialog-actions { display: flex; justify-content: flex-end; flex-wrap: wrap; gap: 8px; margin-top: 22px; }
+    @media (max-width: 420px) {
+      .preview-controls, .preview-status { padding-inline: 14px; }
+      legend { float: none; margin: 0 0 6px; }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <img src="../examples/nextjs/public/favicon.svg" alt="">
+      <strong>青梧 UI</strong>
+      <span>组件原型</span>
+    </div>
+  </header>
+  <main>
+    <h1>按钮庆祝动效</h1>
+    <p class="intro">在屏幕中央播放礼花与烟花，播放结束后执行点击回调。</p>
+    <section class="preview" aria-label="庆祝动效预览">
+      <div class="preview-controls">
+        <fieldset>
+          <legend>播放效果</legend>
+          <label class="option"><input type="radio" name="effect" value="combined" checked><span>礼花与烟花</span></label>
+          <label class="option"><input type="radio" name="effect" value="confetti"><span>礼花</span></label>
+          <label class="option"><input type="radio" name="effect" value="fireworks"><span>烟花</span></label>
+        </fieldset>
+      </div>
+      <div id="stage" class="preview-stage"></div>
+      <div class="preview-status">
+        <p id="status" class="readout" role="status">等待点击</p>
+        <p class="count">回调次数 <strong id="count">0</strong></p>
+      </div>
+    </section>
+    <div id="page-actions" class="page-actions"></div>
+  </main>
+  <dialog id="preview-dialog" class="preview-dialog" aria-labelledby="dialog-title">
+    <h2 id="dialog-title">弹窗内试播</h2>
+    <p id="dialog-status" class="readout" role="status">等待点击</p>
+    <div id="dialog-actions" class="dialog-actions"></div>
+  </dialog>
+  <script src="./dist/button-celebration.js" defer></script>
+</body>
+</html>
