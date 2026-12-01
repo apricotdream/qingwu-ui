@@ -1,0 +1,126 @@
+.qw-loading {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  padding: var(--qw-loading-inset, 24px);
+  overflow: hidden;
+  color: var(--qw-loading-color, #176b55);
+  pointer-events: none;
+}
+
+.qw-loading,
+.qw-loading * {
+  box-sizing: border-box;
+}
+.qw-loading[data-position^="top-"] {
+  align-items: start;
+}
+.qw-loading[data-position^="bottom-"] {
+  align-items: end;
+}
+.qw-loading[data-position$="-left"] {
+  justify-items: start;
+}
+.qw-loading[data-position$="-right"] {
+  justify-items: end;
+}
+
+.qw-loading__progress,
+.qw-loading__result {
+  display: grid;
+  justify-items: center;
+  align-content: center;
+  width: min(100%, 184px);
+  min-height: 156px;
+}
+
+.qw-loading__graphic {
+  width: 112px;
+  height: 112px;
+  overflow: visible;
+}
+.qw-loading [data-split] {
+  fill: color-mix(in oklab, #008e97, currentColor var(--qw-loading-merge-weight, 100%));
+}
+
+.qw-loading__caption {
+  display: grid;
+  justify-items: start;
+  max-width: 100%;
+  min-height: 1.6em;
+  margin: 5px 6px 0;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.qw-loading__caption > span {
+  grid-area: 1 / 1;
+}
+.qw-loading [data-caption-width] {
+  visibility: hidden;
+}
+.qw-loading [data-caret] [data-caption-text]::after {
+  content: "";
+  display: inline-block;
+  width: 2px;
+  height: 1em;
+  margin-inline: 3px -5px;
+  vertical-align: -0.15em;
+  background: currentColor;
+}
+
+.qw-loading__status {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.qw-loading__result {
+  gap: 13px;
+}
+.qw-loading__stamp {
+  display: grid;
+  place-items: center;
+  width: 114px;
+  aspect-ratio: 1;
+  padding: 12px;
+  border: 2px solid currentColor;
+  border-radius: 50%;
+  background: #fbe9e3;
+  color: #a92d28;
+  text-align: center;
+  transform: rotate(-7deg);
+}
+
+.qw-loading__stamp > span {
+  max-width: 100%;
+  font-size: 28px;
+  font-weight: 800;
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.qw-loading__stamp > [data-compact] {
+  display: -webkit-box;
+  overflow: hidden;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 3;
+  font-size: 19px;
+}
+
+.qw-loading__label {
+  color: var(--qw-loading-label-color, #52655b);
+  font-size: 13px;
+}
+
+.qw-loading [hidden] {
+  display: none;
+}

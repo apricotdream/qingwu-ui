@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>加载动画原型 · 青梧 UI</title>
   <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <link rel="stylesheet" href="../packages/loading/dist/style.css">
   <style>
     :root {
       color-scheme: light;
@@ -41,50 +42,11 @@
     .preview, .settings { min-width: 0; padding: 22px; }
     .settings { background: #fcfdfa; border-left: 1px solid var(--line); }
     .stage {
-      display: grid;
-      place-items: center;
+      position: relative;
       min-height: 310px;
       margin-top: 14px;
-      padding: 24px;
       border-radius: 10px;
-      color: var(--green);
       background: radial-gradient(circle, #b9cfc1 1px, transparent 1.25px) center / 18px 18px #edf4ed;
-    }
-    .loading {
-      position: relative;
-      display: grid;
-      justify-items: center;
-      width: min(100%, 340px);
-      min-height: 184px;
-      align-content: center;
-      padding: 12px;
-      border-radius: 80px;
-      background: radial-gradient(ellipse, #edf4ed 50%, #edf4ed00 75%);
-    }
-    .graphic { display: block; width: 112px; height: 112px; overflow: visible; }
-    #split { fill: color-mix(in oklab, #008e97, #145238 var(--merge-color-weight, 100%)); }
-    .caption {
-      display: grid;
-      justify-items: start;
-      margin-top: 5px;
-      margin-inline: 6px;
-      max-width: calc(100% - 12px);
-      min-height: 1.6em;
-      font-weight: 600;
-      overflow-wrap: anywhere;
-      white-space: pre-wrap;
-    }
-    .caption > span { grid-area: 1 / 1; }
-    .caption-width { visibility: hidden; }
-    .caption[data-caret="true"] .caption-visible::after {
-      content: "";
-      display: inline-block;
-      width: 2px;
-      height: 1em;
-      margin-inline-start: 3px;
-      margin-inline-end: -5px;
-      vertical-align: -.15em;
-      background: currentColor;
     }
     .playback { position: relative; display: grid; grid-template-columns: auto auto 1fr auto; align-items: center; gap: 8px; margin-top: 14px; }
     .playback input { width: 100%; min-width: 0; margin: 0; accent-color: var(--green); }
@@ -92,7 +54,24 @@
     button, select, input[type="text"] { border: 1px solid #bdcec2; border-radius: 7px; background: white; color: inherit; }
     button { padding: 6px 11px; cursor: pointer; }
     button:hover { background: #f1f6ef; }
+    button:disabled { cursor: default; opacity: .55; }
     #play { min-width: 4em; }
+    .flow {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      margin-top: 18px;
+      padding-top: 15px;
+      border-top: 1px solid var(--line);
+    }
+    .flow-status { color: var(--muted); font-size: 14px; }
+    .flow-status[data-ready="true"] { color: var(--green); font-weight: 600; }
+    .finish { border-color: var(--green); background: var(--green); color: white; }
+    .finish:hover:not(:disabled) { background: #125742; }
+    .finish:disabled { background: var(--green); }
+    .loading-settings { margin-top: 20px; padding-top: 16px; border-top: 1px solid var(--line); }
     .field { display: grid; gap: 6px; margin-top: 18px; }
     .field label { font-size: 14px; font-weight: 600; }
     .field :is(select, input) { width: 100%; min-height: 42px; padding: 6px 9px; }
@@ -113,7 +92,7 @@
       .workbench { grid-template-columns: minmax(0, 1fr); }
       .settings { border-top: 1px solid var(--line); border-left: 0; }
       .preview, .settings { padding: 16px; }
-      .stage { min-height: 248px; padding: 14px; }
+      .stage { min-height: 264px; --qw-loading-inset: 14px; }
     }
   </style>
 </head>
@@ -126,33 +105,12 @@
   </header>
   <main>
     <h1>加载动画</h1>
-    <p class="intro">预览圆形拆合，搭配可选的加载提示。</p>
+    <p class="intro">模拟任务完成，预览盖章效果和进入下一步的时机。</p>
 
     <div class="workbench">
       <section class="preview" aria-labelledby="preview-heading">
         <h2 id="preview-heading">实时预览</h2>
-        <div class="stage">
-          <div class="loading" role="status">
-            <span id="announcement" class="sr-only">正在加载，请稍候…</span>
-            <svg class="graphic" viewBox="0 0 120 120" fill="currentColor" aria-hidden="true">
-              <g id="split">
-                <circle id="whole-circle" cx="60" cy="60" r="31"/>
-                <g id="pieces" hidden></g>
-              </g>
-              <g id="orbit" hidden>
-                <circle cx="60" cy="60" r="28" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".28"/>
-                <g id="orbit-dots">
-                  <circle cx="60" cy="32" r="6"/>
-                  <circle cx="60" cy="88" r="4" opacity=".5"/>
-                </g>
-              </g>
-            </svg>
-            <div class="caption" id="caption" aria-hidden="true">
-              <span class="caption-width" id="caption-width">正在加载，请稍候…</span>
-              <span class="caption-visible" id="caption-visible"></span>
-            </div>
-          </div>
-        </div>
+        <div class="stage" id="stage"></div>
         <div class="playback">
           <button id="play" type="button">暂停</button>
           <button id="replay" type="button">重播</button>
@@ -160,32 +118,63 @@
           <input id="timeline" type="range" min="0" max="2.6" step=".01" value="0">
           <output id="time" for="timeline" aria-hidden="true">0.0 秒</output>
         </div>
+        <div class="flow">
+          <button class="finish" id="finish" type="button">模拟加载完成</button>
+          <p class="flow-status" id="flow-status" role="status">等待任务完成</p>
+        </div>
       </section>
 
-      <section class="settings" aria-labelledby="settings-heading">
-        <h2 id="settings-heading">预览设置</h2>
-        <div class="field">
-          <label for="graphic-mode">SVG 动画</label>
-          <select id="graphic-mode" aria-describedby="graphic-help">
-            <option value="split">圆形随机拆合（默认）</option>
-            <option value="orbit">双点环绕（自定义示例）</option>
-          </select>
-        </div>
-        <p class="help" id="graphic-help">每轮切出大小不同的碎片，各自以不同速度归位。</p>
-        <label class="text-switch"><input id="show-caption" type="checkbox" checked> 显示下方文字</label>
-        <div class="field">
-          <label for="caption-text">提示文字</label>
-          <input id="caption-text" type="text" maxlength="60" value="正在加载，请稍候…">
-        </div>
-        <div class="field">
-          <label for="caption-mode">文字动画</label>
-          <select id="caption-mode">
-            <option value="typewriter">打字机（默认）</option>
-            <option value="fade">淡入</option>
-            <option value="static">静态</option>
-          </select>
-        </div>
-      </section>
+      <div class="settings">
+        <section aria-labelledby="result-settings-heading">
+          <h2 id="result-settings-heading">盖章与位置</h2>
+          <div class="field">
+            <label for="animation-position">动画位置</label>
+            <select id="animation-position" aria-describedby="position-help">
+              <option value="top-left">左上角</option>
+              <option value="top-center">正上方</option>
+              <option value="top-right">右上角</option>
+              <option value="middle-left">左侧居中</option>
+              <option value="middle-center">正中央</option>
+              <option value="middle-right">右侧居中</option>
+              <option value="bottom-left">左下角</option>
+              <option value="bottom-center">正下方</option>
+              <option value="bottom-right" selected>右下角（默认）</option>
+            </select>
+          </div>
+          <p class="help" id="position-help">加载动画和盖章共用此位置。</p>
+          <div class="field">
+            <label for="stamp-content">印文</label>
+            <input id="stamp-content" type="text" maxlength="8" value="通过" aria-describedby="stamp-help">
+          </div>
+          <p class="help" id="stamp-help">最多 8 个字符，留空时显示「通过」。</p>
+          <label class="text-switch"><input id="wait-for-stamp" type="checkbox" aria-describedby="wait-help"> 等盖章播完再继续</label>
+          <p class="help" id="wait-help">关闭时，任务完成即进入下一步。</p>
+        </section>
+        <section class="loading-settings" aria-labelledby="loading-settings-heading">
+          <h2 id="loading-settings-heading">加载设置</h2>
+          <div class="field">
+            <label for="graphic-mode">SVG 动画</label>
+            <select id="graphic-mode" aria-describedby="graphic-help">
+              <option value="split">圆形随机拆合（默认）</option>
+              <option value="orbit">双点环绕（自定义示例）</option>
+            </select>
+          </div>
+          <p class="help" id="graphic-help">每轮切出大小不同的碎片，各自以不同速度归位。</p>
+          <label class="text-switch"><input id="show-caption" type="checkbox" checked> 显示下方文字</label>
+          <div class="field">
+            <label for="caption-text">提示文字</label>
+            <input id="caption-text" type="text" maxlength="60" value="正在加载，请稍候…">
+          </div>
+          <div class="field">
+            <label for="caption-mode">文字动画</label>
+            <select id="caption-mode">
+              <option value="typewriter">打字机（默认）</option>
+              <option value="fade">淡入</option>
+              <option value="static">静态</option>
+            </select>
+          </div>
+        </section>
+      </div>
     </div>
   </main>
 

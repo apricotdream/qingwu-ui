@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/tokens",
-  "version": "1.0.0",
+  "version": "1.0.1",
   "description": "青梧 UI 设计令牌 —— 间距 / 圆角 / 字号阶梯与单位规范",
   "type": "module",
   "license": "Apache-2.0",
@@ -9,6 +9,7 @@
     "./package.json": "./package.json"
   },
   "files": [
+    "README.md",
     "dist"
   ],
   "scripts": {

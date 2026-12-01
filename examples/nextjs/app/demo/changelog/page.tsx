@@ -4,6 +4,17 @@ import Link from "next/link";
 const VERSIONS = [
   {
     version: "0.1.0",
+    date: "2026-12-01",
+    tag: "loading",
+    changes: [
+      {
+        type: "feat",
+        text: "新增加载与盖章动画。加载和盖章默认显示在右下角，可切换到九个位置。印文默认「通过」，可自定义。开启 waitForStamp 后，盖章播完才进入下一步。",
+      },
+    ],
+  },
+  {
+    version: "0.1.0",
     date: "2026-11-29",
     tag: "tiptop",
     changes: [
