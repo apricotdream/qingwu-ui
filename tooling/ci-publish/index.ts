@@ -13,8 +13,7 @@
  *   bun tooling/ci-publish/index.ts                  # 全部包，自动 diff
  *   bun tooling/ci-publish/index.ts skeleton select  # 指定包目录名（或全名）
  *   bun tooling/ci-publish/index.ts --dry-run        # 只列将要发布，不真发
- *   bun tooling/ci-publish/index.ts --local loading  # 新包首发，使用已登录的 npm 账号
- *   bun tooling/ci-publish/index.ts --local --stage avatar tokens  # 提交到 npm 待批准列表
+ *   bun tooling/ci-publish/index.ts --tag=latest flowchart  # 单包发版时覆盖默认标签
  */
 
 import { spawnSync } from "node:child_process";
@@ -24,17 +23,22 @@ import { join } from "node:path";
 const REGISTRY = "https://registry.npmjs.org";
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
-const local = args.includes("--local");
-const stage = args.includes("--stage");
 const requested = args.filter((a) => !a.startsWith("--"));
+const tagOverride = args.find((arg) => arg.startsWith("--tag="))?.slice("--tag=".length);
 const npmShell = process.platform === "win32";
 
-if (local && !requested.length) {
-  console.error("本地发布必须明确指定要发布的包。");
+if (
+  tagOverride !== undefined &&
+  (requested.length !== 1 || !["beta", "latest"].includes(tagOverride))
+) {
+  console.error("覆盖发布标签时，请指定一个包，并使用 latest 或 beta。");
   process.exit(1);
 }
-if (stage && !local) {
-  console.error("提交到 npm 待批准列表时，请同时指定 --local。");
+if (
+  !dryRun &&
+  (!process.env.ACTIONS_ID_TOKEN_REQUEST_URL || !process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN)
+) {
+  console.error("正式发布需要运行 GitHub Actions 的 publish 工作流。");
   process.exit(1);
 }
 
@@ -89,8 +93,6 @@ function publishedVersions(name: string): string[] | null {
   return null;
 }
 
-const publishFlags = local ? [] : ["--provenance"];
-const publishCommand = stage ? ["stage", "publish"] : ["publish"];
 const toPublish = [];
 let skipped = 0;
 for (const { name, version, dir } of targets) {
@@ -100,7 +102,7 @@ for (const { name, version, dir } of targets) {
     skipped++;
     continue;
   }
-  const tag = version.includes("-beta") ? "beta" : "latest";
+  const tag = tagOverride ?? (version.includes("-beta") ? "beta" : "latest");
   toPublish.push({ name, version, dir, tag });
 }
 
@@ -109,47 +111,29 @@ if (!toPublish.length) {
 }
 for (const { name, version, dir, tag } of toPublish) {
   if (dryRun) {
-    console.log(
-      `DRY ${name}@${version} → npm ${publishCommand.join(" ")} --tag ${tag} ${publishFlags.join(" ")}`.trimEnd(),
-    );
+    console.log(`DRY ${name}@${version} → npm publish --tag ${tag} --provenance`);
     continue;
   }
   console.log(`\n▶ PUBLISH ${name}@${version} (tag=${tag})`);
   // trusted publishing 靠 ACTIONS_ID_TOKEN_REQUEST_* 换 OIDC 令牌，这两个变量必须原样传给
   // 子进程；显式传 env 而不是依赖默认继承，避免不同 runtime 的差异把凭据吃掉。
-  if (!local) {
-    console.log(
-      `OIDC 环境：ACTIONS_ID_TOKEN_REQUEST_URL=${process.env.ACTIONS_ID_TOKEN_REQUEST_URL ? "present" : "MISSING"}` +
-        ` / REQUEST_TOKEN=${process.env.ACTIONS_ID_TOKEN_REQUEST_TOKEN ? "present" : "MISSING"}`,
-    );
-  }
   const pub = spawnSync(
     "npm",
-    [
-      ...publishCommand,
-      ...publishFlags,
-      "--access",
-      "public",
-      `--tag=${tag}`,
-      `--registry=${REGISTRY}`,
-    ],
+    ["publish", "--provenance", "--access", "public", `--tag=${tag}`, `--registry=${REGISTRY}`],
     { cwd: dir, stdio: "inherit", env: process.env, shell: npmShell },
   );
   if (pub.status !== 0) {
     console.error(`\n✗ ${name}@${version} 发布失败，中止（已发布的包不受影响，重跑会自动跳过）`);
     process.exit(1);
   }
-  console.log(`✓ ${name}@${version} ${stage ? "已提交，等待批准" : "已上线"}`);
+  console.log(`✓ ${name}@${version} 已上线（provenance 签名）`);
 }
 
 if (dryRun) console.log(`\n[dry-run] 计划发布 ${toPublish.length} 个，跳过 ${skipped} 个`);
-else
-  console.log(
-    `\n完成：${stage ? "提交待批准" : "发布"} ${toPublish.length} 个，跳过 ${skipped} 个`,
-  );
+else console.log(`\n完成：发布 ${toPublish.length} 个，跳过 ${skipped} 个`);
 
 // 供 workflow 下一步 npmmirror-sync 使用（短名空格分隔）
-if (!local && process.env.GITHUB_OUTPUT && toPublish.length) {
+if (!dryRun && process.env.GITHUB_OUTPUT && toPublish.length) {
   appendFileSync(
     process.env.GITHUB_OUTPUT,
     `published=${toPublish.map((p) => p.name.replace(/^@qingwu-ui\//, "")).join(" ")}\n`,

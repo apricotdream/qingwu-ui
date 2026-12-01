@@ -61,7 +61,7 @@ import "@qingwu-ui/ai-editor/styles";
 | [`@qingwu-ui/avatar`](./packages/avatar/README.md) | 头像编辑器：点击头像进入裁剪，拖拽 / 缩放 / 旋转 / 圆角，本地导出 Blob / dataURL | 1.0.1 |
 | [`@qingwu-ui/confirm`](./packages/confirm/README.md) | 确认框：从触发控件 morph 转场、异步确认 loading、互斥单例 | 1.0.0 |
 | [`@qingwu-ui/scroll-fab`](./packages/scroll-fab/README.md) | 悬浮滚动栏：绕圈翻转「滚到底/回顶部」、Lenis 可插拔、银杏叶异形、单模式/阈值显隐/onScroll | 1.0.0 |
-| [`@qingwu-ui/flowchart`](./packages/flowchart/README.md) | 将 JSON 节点和连线渲染为可交互的流程图 | 0.1.0-beta.2 |
+| [`@qingwu-ui/flowchart`](./packages/flowchart/README.md) | 将 JSON 节点和连线渲染为可交互的流程图 | 0.1.0-beta.3 |
 | [`@qingwu-ui/holiday-data`](./packages/holiday-data/README.md) | 中国年度放假调休与节日资料包，包含公告来源、历史覆盖状态和可离线使用的 JSON 数据 | 1.1.3 |
 | [`@qingwu-ui/modal`](./packages/modal/README.md) | 框架无关的响应式模态框 | 0.1.0 |
 | [`@qingwu-ui/tiptop`](./packages/tiptop/README.md) | 漫画气泡提示组件，支持悬停、键盘聚焦和点击固定，可随可用空间调整方向，并提供逐字显示、淡入和静态三种模式 | 0.1.2 |

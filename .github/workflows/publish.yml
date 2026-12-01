@@ -19,6 +19,11 @@ on:
         description: "只列将要发布的包，不真发布"
         type: boolean
         default: false
+      tag:
+        description: "覆盖单包的发布标签（留空=自动选择）"
+        type: choice
+        options: ["", "latest", "beta"]
+        default: ""
 
 permissions:
   contents: read
@@ -76,7 +81,16 @@ jobs:
           fi
 
       - id: pub
-        run: bun tooling/ci-publish/index.ts ${{ inputs.dry_run && '--dry-run' || '' }} ${{ inputs.packages }}
+        env:
+          RELEASE_PACKAGES: ${{ inputs.packages }}
+          RELEASE_DRY_RUN: ${{ inputs.dry_run }}
+          RELEASE_TAG: ${{ inputs.tag }}
+        run: |
+          args=()
+          if [[ "$RELEASE_DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
+          if [[ -n "$RELEASE_TAG" ]]; then args+=("--tag=$RELEASE_TAG"); fi
+          read -r -a packages <<< "$RELEASE_PACKAGES"
+          bun tooling/ci-publish/index.ts "${args[@]}" "${packages[@]}"
 
       # 发布成功后补阿里源同步；公司私服（proxy 上游=npmmirror）随之命中
       - name: Sync npmmirror

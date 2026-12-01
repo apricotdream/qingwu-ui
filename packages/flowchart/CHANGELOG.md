@@ -1,5 +1,11 @@
 # @qingwu-ui/flowchart
 
+## 0.1.0-beta.3
+
+### 文档
+
+- 让 npm 默认安装版本包含同一份 README.md，版本仍为预发布版。
+
 ## 0.1.0-beta.2
 
 ### 文档
