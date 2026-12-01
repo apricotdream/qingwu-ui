@@ -14,6 +14,7 @@
  *   bun tooling/ci-publish/index.ts skeleton select  # 指定包目录名（或全名）
  *   bun tooling/ci-publish/index.ts --dry-run        # 只列将要发布，不真发
  *   bun tooling/ci-publish/index.ts --local loading  # 新包首发，使用已登录的 npm 账号
+ *   bun tooling/ci-publish/index.ts --local --stage avatar tokens  # 提交到 npm 待批准列表
  */
 
 import { spawnSync } from "node:child_process";
@@ -24,11 +25,16 @@ const REGISTRY = "https://registry.npmjs.org";
 const args = process.argv.slice(2);
 const dryRun = args.includes("--dry-run");
 const local = args.includes("--local");
+const stage = args.includes("--stage");
 const requested = args.filter((a) => !a.startsWith("--"));
 const npmShell = process.platform === "win32";
 
 if (local && !requested.length) {
   console.error("本地发布必须明确指定要发布的包。");
+  process.exit(1);
+}
+if (stage && !local) {
+  console.error("提交到 npm 待批准列表时，请同时指定 --local。");
   process.exit(1);
 }
 
@@ -84,6 +90,7 @@ function publishedVersions(name: string): string[] | null {
 }
 
 const publishFlags = local ? [] : ["--provenance"];
+const publishCommand = stage ? ["stage", "publish"] : ["publish"];
 const toPublish = [];
 let skipped = 0;
 for (const { name, version, dir } of targets) {
@@ -103,7 +110,7 @@ if (!toPublish.length) {
 for (const { name, version, dir, tag } of toPublish) {
   if (dryRun) {
     console.log(
-      `DRY ${name}@${version} → npm publish --tag ${tag} ${publishFlags.join(" ")}`.trimEnd(),
+      `DRY ${name}@${version} → npm ${publishCommand.join(" ")} --tag ${tag} ${publishFlags.join(" ")}`.trimEnd(),
     );
     continue;
   }
@@ -118,21 +125,31 @@ for (const { name, version, dir, tag } of toPublish) {
   }
   const pub = spawnSync(
     "npm",
-    ["publish", ...publishFlags, "--access", "public", `--tag=${tag}`, `--registry=${REGISTRY}`],
+    [
+      ...publishCommand,
+      ...publishFlags,
+      "--access",
+      "public",
+      `--tag=${tag}`,
+      `--registry=${REGISTRY}`,
+    ],
     { cwd: dir, stdio: "inherit", env: process.env, shell: npmShell },
   );
   if (pub.status !== 0) {
     console.error(`\n✗ ${name}@${version} 发布失败，中止（已发布的包不受影响，重跑会自动跳过）`);
     process.exit(1);
   }
-  console.log(`✓ ${name}@${version} 已上线`);
+  console.log(`✓ ${name}@${version} ${stage ? "已提交，等待批准" : "已上线"}`);
 }
 
 if (dryRun) console.log(`\n[dry-run] 计划发布 ${toPublish.length} 个，跳过 ${skipped} 个`);
-else console.log(`\n完成：发布 ${toPublish.length} 个，跳过 ${skipped} 个`);
+else
+  console.log(
+    `\n完成：${stage ? "提交待批准" : "发布"} ${toPublish.length} 个，跳过 ${skipped} 个`,
+  );
 
 // 供 workflow 下一步 npmmirror-sync 使用（短名空格分隔）
-if (process.env.GITHUB_OUTPUT && toPublish.length) {
+if (!local && process.env.GITHUB_OUTPUT && toPublish.length) {
   appendFileSync(
     process.env.GITHUB_OUTPUT,
     `published=${toPublish.map((p) => p.name.replace(/^@qingwu-ui\//, "")).join(" ")}\n`,
