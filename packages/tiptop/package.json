@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/tiptop",
-  "version": "0.1.1",
+  "version": "0.1.2",
   "description": "青梧 UI 漫画气泡，支持响应式方向和打字机动画，框架无关",
   "type": "module",
   "license": "Apache-2.0",

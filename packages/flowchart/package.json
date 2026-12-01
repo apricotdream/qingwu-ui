@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/flowchart",
-  "version": "0.1.0-beta.1",
+  "version": "0.1.0-beta.2",
   "description": "青梧 UI 流程图 —— JSON 数据、分支汇合、商务与手绘风格、六种图形、折叠展开和节点定位，零运行时依赖",
   "type": "module",
   "license": "Apache-2.0",

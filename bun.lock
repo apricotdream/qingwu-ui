@@ -222,7 +222,7 @@
     },
     "packages/data-list": {
       "name": "@qingwu-ui/data-list",
-      "version": "0.2.1",
+      "version": "0.2.2",
       "dependencies": {
         "@qingwu-ui/button": "^1.0.0",
         "@qingwu-ui/select": "^1.0.1",
@@ -235,7 +235,7 @@
     },
     "packages/flowchart": {
       "name": "@qingwu-ui/flowchart",
-      "version": "0.1.0-beta.1",
+      "version": "0.1.0-beta.2",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -375,7 +375,7 @@
     },
     "packages/tiptop": {
       "name": "@qingwu-ui/tiptop",
-      "version": "0.1.1",
+      "version": "0.1.2",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "tsdown": "^0.22.14",
@@ -400,7 +400,7 @@
     },
     "packages/tokens": {
       "name": "@qingwu-ui/tokens",
-      "version": "1.0.1",
+      "version": "1.0.2",
     },
     "packages/upload": {
       "name": "@qingwu-ui/upload",

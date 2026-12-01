@@ -1,6 +1,6 @@
 # @qingwu-ui/flowchart
 
-## 0.1.0-beta.1
+## 0.1.0-beta.2
 
 ### 文档
 
