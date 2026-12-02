@@ -43,6 +43,15 @@ export interface ListSelection<T> {
   selectedKeys: RowKey[];
 }
 
+export interface ListBooleanColor<T> {
+  /** 在渲染当前记录时判断使用哪种颜色。 */
+  when: (row: T) => boolean;
+  /** CSS 颜色，默认绿色。 */
+  trueColor?: string;
+  /** CSS 颜色，默认红色。 */
+  falseColor?: string;
+}
+
 export interface ListColumn<T> {
   label: string;
   width: number;
@@ -50,6 +59,8 @@ export interface ListColumn<T> {
   fixed?: FixedSide;
   className?: string;
   render: (row: T) => string | Node;
+  /** 根据当前记录为该列单元格着色。 */
+  color?: ListBooleanColor<T>;
   /** 提交后由接入方保存，并用 setRows 同步列表。 */
   onEdit?: (row: T, value: string) => void;
 }
@@ -84,6 +95,8 @@ export interface ListOptions<T> {
   rowKey: (row: T) => RowKey;
   rowLabel: (row: T) => string;
   columns: readonly ListColumn<T>[];
+  /** 根据当前记录为整行背景着色。 */
+  rowColor?: ListBooleanColor<T>;
   ariaLabel?: string;
   pagination?:
     | false
@@ -121,6 +134,18 @@ function listButton(
   const { el } = button;
   el.classList.add(...className.split(" "));
   return el;
+}
+
+function applyBooleanColor<T>(
+  element: HTMLElement,
+  target: "row" | "cell",
+  rule: ListBooleanColor<T>,
+  record: T,
+) {
+  const matches = rule.when(record);
+  const color = matches ? rule.trueColor : rule.falseColor;
+  element.setAttribute(`data-${target}-color`, String(matches));
+  if (color !== undefined) element.style.setProperty(`--qw-list-${target}-color`, color);
 }
 
 export class DataList<T> {
@@ -565,9 +590,11 @@ export class DataList<T> {
   }
 
   #renderRows(records: readonly T[], offset: number) {
+    const { rowColor } = this.options;
     for (const [rowIndex, record] of records.entries()) {
       const row = this.#body.insertRow();
       const key = this.options.rowKey(record);
+      if (rowColor) applyBooleanColor(row, "row", rowColor, record);
       let checkbox: HTMLInputElement | undefined;
       for (const [index, column] of this.#columns.entries()) {
         const cell = row.insertCell();
@@ -586,6 +613,7 @@ export class DataList<T> {
         } else if (column.kind === "rowNumber") {
           cell.textContent = String(offset + rowIndex + 1);
         } else {
+          if (column.color) applyBooleanColor(cell, "cell", column.color, record);
           const content = column.render(record);
           if (typeof content === "string") this.#renderText(cell, column, record, content);
           else cell.append(content);

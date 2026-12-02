@@ -185,10 +185,16 @@ function textColumn(
   };
 }
 
-const list: DataList<RecordRow> = new DataList(requireElement("#record-list"), {
+const listHost = requireElement("#record-list");
+const list: DataList<RecordRow> = new DataList(listHost, {
   rows,
   rowKey: (row) => row.id,
   rowLabel: (row) => row.name,
+  rowColor: {
+    when: (row) => row.category === "审批记录",
+    trueColor: "var(--row-true-color, var(--qw-list-true-color))",
+    falseColor: "var(--row-false-color, var(--qw-list-false-color))",
+  },
   ariaLabel: "记录列表",
   maxWidth: 1120,
   showRowNumber: true,
@@ -204,18 +210,17 @@ const list: DataList<RecordRow> = new DataList(requireElement("#record-list"), {
   },
   columns: [
     textColumn("name", "记录名称", 220, { fixed: "left", className: "name-cell" }),
-    textColumn("category", "分类", 148),
     {
       label: "状态",
       width: 120,
-      render: (row) => {
-        const status = document.createElement("span");
-        status.className = "status";
-        status.toggleAttribute("data-enabled", row.enabled);
-        status.textContent = row.enabled ? "启用" : "停用";
-        return status;
+      render: (row) => (row.enabled ? "启用" : "停用"),
+      color: {
+        when: (row) => row.enabled,
+        trueColor: "var(--status-true-color, var(--qw-list-true-color))",
+        falseColor: "var(--status-false-color, var(--qw-list-false-color))",
       },
     },
+    textColumn("category", "分类", 148),
     textColumn("owner", "负责人", 140),
     textColumn("notes", "备注", 260, { maxLength: 16 }),
     { label: "更新日期", width: 186, render: (row) => row.updated },
@@ -250,6 +255,32 @@ const list: DataList<RecordRow> = new DataList(requireElement("#record-list"), {
     { label: "编辑", onClick: (row, trigger) => openEditor(trigger, row) },
   ],
 });
+
+const listTheme = getComputedStyle(requireElement(".qw-list", listHost));
+
+function bindColorSettings(target: "status" | "row") {
+  const group = requireElement(`#${target}-colors`);
+  const channels = ["true", "false"].map((result) => {
+    const input = requireElement<HTMLInputElement>(`#${target}-${result}-color`, group);
+    const property = `--${target}-${result}-color`;
+    const defaultColor = listTheme.getPropertyValue(`--qw-list-${result}-color`).trim();
+    input.addEventListener("input", () => listHost.style.setProperty(property, input.value));
+    return { input, property, defaultColor };
+  });
+
+  function resetColors() {
+    for (const { input, property, defaultColor } of channels) {
+      input.value = defaultColor;
+      listHost.style.removeProperty(property);
+    }
+  }
+
+  resetColors();
+  group.append(new Button({ text: "恢复默认", onClick: resetColors }).el);
+}
+
+bindColorSettings("status");
+bindColorSettings("row");
 
 const striped = requireElement<HTMLInputElement>("#striped");
 const fixed = requireElement<HTMLInputElement>("#fixed");

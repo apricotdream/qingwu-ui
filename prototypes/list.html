@@ -40,10 +40,34 @@
     .mode-switch { display: inline-flex; align-items: center; gap: 6px; min-height: 36px; color: var(--muted); }
     .intro { color: var(--muted); margin-block: 8px 22px; }
     .name-cell { font-weight: 650; }
-    .status { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); }
-    .status::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #75857d; }
-    .status[data-enabled] { color: var(--accent); }
-    .status[data-enabled]::before { background: var(--accent); }
+    .color-settings {
+      margin-block-end: 12px;
+      border: 1px solid var(--line);
+      border-radius: var(--qw-radius-lg);
+      background: var(--surface);
+      font-size: var(--qw-text-sm);
+    }
+    .color-setting {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px 16px;
+      padding: 8px 12px;
+    }
+    .color-setting + .color-setting { border-block-start: 1px solid var(--line); }
+    .color-setting strong { min-width: 5em; font-weight: 650; }
+    .color-setting label { display: inline-flex; align-items: center; gap: 6px; }
+    .color-setting code { color: var(--muted); }
+    .color-setting input {
+      width: 34px;
+      height: 32px;
+      padding: 3px;
+      border: 1px solid var(--line);
+      border-radius: var(--qw-radius-sm);
+      background: var(--surface);
+      cursor: pointer;
+    }
+    .color-setting .qw-btn { padding: 5px 12px; margin-inline-start: auto; font-size: inherit; }
     input[type="checkbox"] { accent-color: var(--accent); }
     .demo-footer {
       margin-block-start: 12px;
@@ -77,6 +101,8 @@
     @media (max-width: 40rem) {
       .frame { width: calc(100% - 24px); }
       main { padding-block-start: 24px; }
+      .color-setting { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
+      .color-setting .qw-btn { grid-area: 1 / 2; justify-self: end; }
     }
   </style>
 </head>
@@ -94,6 +120,18 @@
       <label class="mode-switch"><input id="scroll-pagination" type="checkbox"> 滚动分页</label>
     </div>
     <p class="intro">双击文本单元格编辑，按回车保存。横向滚动可查看其余列。</p>
+    <div class="color-settings">
+      <div id="status-colors" class="color-setting" role="group" aria-labelledby="status-colors-title">
+        <strong id="status-colors-title">状态列颜色</strong>
+        <label><input id="status-true-color" type="color"> 启用 <code>true</code></label>
+        <label><input id="status-false-color" type="color"> 停用 <code>false</code></label>
+      </div>
+      <div id="row-colors" class="color-setting" role="group" aria-labelledby="row-colors-title">
+        <strong id="row-colors-title">整行颜色</strong>
+        <label><input id="row-true-color" type="color"> 审批记录 <code>true</code></label>
+        <label><input id="row-false-color" type="color"> 其他分类 <code>false</code></label>
+      </div>
+    </div>
     <div id="record-list"></div>
     <div class="demo-footer">
       <p id="callback-status" role="status">最近回调 · 暂无操作</p>
