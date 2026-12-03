@@ -65,7 +65,7 @@ import "@qingwu-ui/ai-editor/styles";
 | [`@qingwu-ui/holiday-data`](./packages/holiday-data/README.md) | 中国年度放假调休与节日资料包，包含公告来源、历史覆盖状态和可离线使用的 JSON 数据 | 1.1.3 |
 | [`@qingwu-ui/modal`](./packages/modal/README.md) | 框架无关的响应式模态框 | 0.1.0 |
 | [`@qingwu-ui/tiptop`](./packages/tiptop/README.md) | 漫画气泡提示组件，支持悬停、键盘聚焦和点击固定，可随可用空间调整方向，并提供逐字显示、淡入和静态三种模式 | 0.1.2 |
-| [`@qingwu-ui/data-list`](./packages/data-list/README.md) | 数据列表，支持分页、跨页选择、固定列、单元格编辑和条件配色 | 0.3.0 |
+| [`@qingwu-ui/data-list`](./packages/data-list/README.md) | 数据列表，支持分页、跨页选择、固定列、单元格编辑、字段排序和条件配色 | 0.4.0 |
 | [`@qingwu-ui/loading`](./packages/loading/README.md) | 加载与盖章动画，支持九个位置、自定义印文和等待播完 | 0.1.0 |
 | [`@qingwu-ui/tokens`](./packages/tokens/README.md) | 青梧 UI 的 CSS 设计令牌，包含间距、圆角和字号变量 | 1.0.2 |
 

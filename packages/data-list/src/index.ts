@@ -28,6 +28,9 @@ const scopeLabels = {
 };
 
 export type SelectionScope = keyof typeof scopeLabels;
+export type ListSortScope = "page" | "all";
+type SortDirection = "ascending" | "descending";
+type SortValue = string | number | null | undefined;
 export type RowKey = string | number;
 type FixedSide = "left" | "right";
 export type PaginationMode = "page" | "scroll";
@@ -59,6 +62,8 @@ export interface ListColumn<T> {
   fixed?: FixedSide;
   className?: string;
   render: (row: T) => string | Node;
+  /** 提供排序值以启用该列排序。空值始终排在末尾。 */
+  sortValue?: (row: T) => SortValue;
   /** 根据当前记录为该列单元格着色。 */
   color?: ListBooleanColor<T>;
   /** 提交后由接入方保存，并用 setRows 同步列表。 */
@@ -98,6 +103,8 @@ export interface ListOptions<T> {
   /** 根据当前记录为整行背景着色。 */
   rowColor?: ListBooleanColor<T>;
   ariaLabel?: string;
+  /** 配置排序开关和默认范围，传入 false 可隐藏排序功能。 */
+  sorting?: false | { enabled?: boolean; scope?: ListSortScope };
   pagination?:
     | false
     | {
@@ -148,6 +155,29 @@ function applyBooleanColor<T>(
   if (color !== undefined) element.style.setProperty(`--qw-list-${target}-color`, color);
 }
 
+let sortCollator: Intl.Collator | undefined;
+
+function sortRecords<T>(rows: readonly T[], getValue: (row: T) => SortValue, order: SortDirection) {
+  const direction = order === "ascending" ? 1 : -1;
+  return rows
+    .map((row) => {
+      const value = getValue(row);
+      return { row, value: Number.isNaN(value) ? undefined : value };
+    })
+    .sort(({ value: left }, { value: right }) => {
+      if (left == null) return right == null ? 0 : 1;
+      if (right == null) return -1;
+      if (typeof left === "number" && typeof right === "number") {
+        return left === right ? 0 : (left < right ? -1 : 1) * direction;
+      }
+      if (typeof left === "number") return -direction;
+      if (typeof right === "number") return direction;
+      sortCollator ??= new Intl.Collator("zh-CN", { numeric: true });
+      return sortCollator.compare(left, right) * direction;
+    })
+    .map(({ row }) => row);
+}
+
 export class DataList<T> {
   #view: HTMLElement;
   #events = new AbortController();
@@ -159,6 +189,17 @@ export class DataList<T> {
   #mode: PaginationMode;
   #lastScrollTop = 0;
   #scope: SelectionScope;
+  #sortEnabled: boolean;
+  #sortScope: ListSortScope;
+  #sort?: { column: DisplayColumn<T>; value: (row: T) => SortValue; direction: SortDirection };
+  #sortedRows?: T[];
+  #sortCheck?: HTMLInputElement;
+  #sortScopeSelect?: Select;
+  #sortHeaders: {
+    column: DisplayColumn<T>;
+    cell: HTMLTableCellElement;
+    button: HTMLButtonElement;
+  }[] = [];
   #body: HTMLTableSectionElement;
   #scroll: HTMLElement;
   #tooltip: HTMLElement;
@@ -197,6 +238,9 @@ export class DataList<T> {
     this.#mode = pagination?.mode ?? "page";
     this.#view.dataset.paginationMode = this.#mode;
     this.#scope = selection?.scope ?? "page";
+    const sorting = options.sorting || undefined;
+    this.#sortEnabled = options.sorting !== false && (sorting?.enabled ?? true);
+    this.#sortScope = sorting?.scope ?? "page";
     this.#body = find<HTMLTableSectionElement>("tbody");
     this.#scroll = find("[data-scroll]");
     this.#count = find("[data-count]");
@@ -274,7 +318,9 @@ export class DataList<T> {
           hoverCloseDelay: 0,
           onChange: (value) => {
             if (value) {
-              this.#pageSize = Number(value);
+              const pageSize = Number(value);
+              if (pageSize !== this.#pageSize) this.#clearPageSort();
+              this.#pageSize = pageSize;
               this.goToPage(1);
             }
           },
@@ -285,6 +331,7 @@ export class DataList<T> {
     this.setStriped(options.striped ?? true);
     this.setFixedColumns(options.fixedColumns ?? true);
     this.#renderHeader(find("table"), find("colgroup"), find("thead"));
+    this.#updateSortHeaders();
     this.#render();
   }
 
@@ -321,7 +368,51 @@ export class DataList<T> {
       toolbar.append(importButton, exportButton, fileInput);
     }
     for (const action of actions.filter(({ variant }) => variant !== "primary")) addAction(action);
+    if (this.options.sorting !== false && this.options.columns.some((column) => column.sortValue)) {
+      this.#renderSortControls(toolbar);
+    }
     toolbar.hidden = !toolbar.childElementCount;
+  }
+
+  #renderSortControls(toolbar: HTMLElement) {
+    const controls = document.createElement("div");
+    controls.className = "qw-list-sorting";
+    const label = document.createElement("label");
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.checked = this.#sortEnabled;
+    checkbox.addEventListener("change", () => this.setSortingEnabled(checkbox.checked));
+    this.#sortCheck = checkbox;
+    label.append(checkbox, "启用排序");
+    controls.append(label);
+    if (this.options.pagination !== false) {
+      const field = document.createElement("div");
+      field.className = "qw-list-select-field qw-list-sort-scope";
+      const host = document.createElement("div");
+      field.append("排序范围", host);
+      controls.append(field);
+      this.#sortScopeSelect = new Select(host, {
+        ariaLabel: "排序范围",
+        options: [
+          { value: "page", label: scopeLabels.page },
+          { value: "all", label: scopeLabels.all },
+        ],
+        defaultValue: this.#sortScope,
+        disabled: !this.#sortEnabled,
+        width: "auto",
+        frosted: false,
+        animate: false,
+        hoverCloseDelay: 0,
+        onChange: (value) => {
+          if (value !== "page" && value !== "all") return;
+          if (this.#sortScope === value) return;
+          this.#sortScope = value;
+          if (this.#sort) this.#applySort();
+        },
+      });
+      this.#selects.push(this.#sortScopeSelect);
+    }
+    toolbar.append(controls);
   }
 
   /** 卸载列表及其下拉面板。 */
@@ -345,6 +436,7 @@ export class DataList<T> {
     const previousSelectionSize = this.#selected.size;
     const keys = new Set(rows.map(this.options.rowKey));
     this.#rows = rows;
+    if (this.#sortScope === "all") this.#updateSortedRows();
     for (const key of this.#selected) {
       if (!keys.has(key)) this.#selected.delete(key);
     }
@@ -361,14 +453,30 @@ export class DataList<T> {
     this.#view.toggleAttribute("data-fixed-columns", enabled);
   }
 
+  setSortingEnabled(enabled: boolean) {
+    if (!this.#sortCheck || this.#sortEnabled === enabled) return;
+    this.#sortEnabled = enabled;
+    this.#sortCheck.checked = enabled;
+    this.#sortScopeSelect?.setDisabled(!enabled);
+    const hadSort = this.#sort !== undefined;
+    if (!enabled) {
+      this.#sort = undefined;
+      this.#sortedRows = undefined;
+    }
+    this.#updateSortHeaders();
+    if (hadSort && !enabled) this.#render();
+  }
+
   setPaginationMode(mode: PaginationMode) {
     if (this.options.pagination === false || this.#mode === mode) return;
+    this.#clearPageSort();
     this.#mode = mode;
     this.#view.dataset.paginationMode = mode;
     this.goToPage(1);
   }
 
   goToPage(page: number) {
+    if (page !== this.#page) this.#clearPageSort();
     this.#page = page;
     this.#scroll.scrollTop = 0;
     this.#lastScrollTop = 0;
@@ -380,12 +488,58 @@ export class DataList<T> {
     return Math.max(1, Math.ceil(this.#rows.length / this.#pageSize));
   }
 
+  #clearPageSort() {
+    if (this.#sortScope !== "page" || !this.#sort) return;
+    this.#sort = undefined;
+    this.#sortedRows = undefined;
+    this.#updateSortHeaders();
+  }
+
+  #applySort() {
+    this.#updateSortHeaders();
+    if (this.#sortScope === "all") {
+      this.#updateSortedRows();
+      this.goToPage(1);
+    } else {
+      this.#render();
+    }
+  }
+
+  #updateSortedRows() {
+    const sort = this.#sort;
+    if (!sort) return;
+    let records = this.#rows;
+    if (this.#sortScope === "page" && this.options.pagination !== false) {
+      const start = this.#mode === "scroll" ? 0 : this.#pageOffset;
+      records = records.slice(start, this.#pageOffset + this.#pageSize);
+    }
+    this.#sortedRows = sortRecords(records, sort.value, sort.direction);
+  }
+
+  #updateSortHeaders() {
+    for (const { column, cell, button } of this.#sortHeaders) {
+      const direction = this.#sort?.column === column ? this.#sort.direction : undefined;
+      if (direction) cell.setAttribute("aria-sort", direction);
+      else cell.removeAttribute("aria-sort");
+      const next = direction === "ascending" ? "降序" : "升序";
+      button.disabled = !this.#sortEnabled;
+      button.setAttribute(
+        "aria-label",
+        this.#sortEnabled ? `${column.label}，${next}排序` : column.label,
+      );
+    }
+  }
+
   #loadNextPage() {
     if (this.#page >= this.#getPageCount()) return;
     this.#page++;
-    this.#renderRows(this.#getPageRows(), this.#pageOffset);
-    this.#renderSelection();
-    this.#renderPagination();
+    if (this.#sortScope === "page" && this.#sort) {
+      this.#render();
+    } else {
+      this.#renderRows(this.#getPageRows(), this.#pageOffset);
+      this.#renderSelection();
+      this.#renderPagination();
+    }
     this.#notifyPage();
   }
 
@@ -462,6 +616,7 @@ export class DataList<T> {
     table.style.width = `max(100%, ${width}px)`;
     const header = head.insertRow();
     for (const [index, column] of this.#columns.entries()) {
+      const { sortValue } = column;
       const col = document.createElement("col");
       col.style.width = `${column.width}px`;
       colgroup.append(col);
@@ -473,6 +628,25 @@ export class DataList<T> {
         this.#headerCheck.type = "checkbox";
         this.#headerCheck.addEventListener("change", () => this.#toggleScope());
         cell.append(this.#headerCheck);
+      } else if (sortValue && this.options.sorting !== false) {
+        const button = listButton(
+          "",
+          () => {
+            const ascending = this.#sort?.column === column && this.#sort.direction === "ascending";
+            this.#sort = {
+              column,
+              value: sortValue,
+              direction: ascending ? "descending" : "ascending",
+            };
+            this.#applySort();
+          },
+          "qw-list-sort-button",
+        );
+        const label = document.createElement("span");
+        label.textContent = column.label;
+        button.append(label);
+        cell.append(button);
+        this.#sortHeaders.push({ column, cell, button });
       } else {
         cell.textContent = column.label;
       }
@@ -485,8 +659,12 @@ export class DataList<T> {
   }
 
   #getPageRows() {
-    if (this.options.pagination === false) return this.#rows.slice();
-    return this.#rows.slice(this.#pageOffset, this.#pageOffset + this.#pageSize);
+    const rows = this.#sortedRows ?? this.#rows;
+    if (this.options.pagination === false) return rows.slice();
+    if (this.#sortedRows && this.#sortScope === "page" && this.#mode === "page") {
+      return this.#sortedRows.slice();
+    }
+    return rows.slice(this.#pageOffset, this.#pageOffset + this.#pageSize);
   }
 
   #scopeRows() {
@@ -498,7 +676,10 @@ export class DataList<T> {
   }
 
   #getLoadedRows() {
-    return this.#rows.slice(0, this.#page * this.#pageSize);
+    if (this.#sortedRows && this.#sortScope === "page" && this.#mode === "page") {
+      return [...this.#rows.slice(0, this.#pageOffset), ...this.#sortedRows];
+    }
+    return (this.#sortedRows ?? this.#rows).slice(0, this.#page * this.#pageSize);
   }
 
   #getSelection(): ListSelection<T> {
@@ -566,7 +747,10 @@ export class DataList<T> {
   #render() {
     const pageCount = this.#getPageCount();
     const page = Number.isSafeInteger(this.#page) ? this.#page : 1;
-    this.#page = this.options.pagination === false ? 1 : Math.min(Math.max(1, page), pageCount);
+    const nextPage = this.options.pagination === false ? 1 : Math.min(Math.max(1, page), pageCount);
+    if (nextPage !== this.#page) this.#clearPageSort();
+    this.#page = nextPage;
+    if (this.#sortScope === "page" && this.#sort) this.#updateSortedRows();
     const scrollTop = this.#scroll.scrollTop;
     this.#body.replaceChildren();
     this.#hideTooltip();

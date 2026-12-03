@@ -1,7 +1,7 @@
 {
   "name": "@qingwu-ui/data-list",
-  "version": "0.3.0",
-  "description": "青梧 UI 数据列表，支持分页、跨页选择、固定列和单元格编辑",
+  "version": "0.4.0",
+  "description": "青梧 UI 数据列表，支持分页、跨页选择、固定列、单元格编辑和字段排序",
   "type": "module",
   "license": "Apache-2.0",
   "sideEffects": [

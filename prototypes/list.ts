@@ -171,6 +171,7 @@ function textColumn(
     label,
     width,
     render: (row) => row[key],
+    sortValue: (row) => row[key],
     onEdit: (row, value) => {
       if (key === "name" && !value) {
         report("记录名称不能为空");
@@ -214,6 +215,7 @@ const list: DataList<RecordRow> = new DataList(listHost, {
       label: "状态",
       width: 120,
       render: (row) => (row.enabled ? "启用" : "停用"),
+      sortValue: (row) => Number(row.enabled),
       color: {
         when: (row) => row.enabled,
         trueColor: "var(--status-true-color, var(--qw-list-true-color))",
@@ -223,7 +225,12 @@ const list: DataList<RecordRow> = new DataList(listHost, {
     textColumn("category", "分类", 148),
     textColumn("owner", "负责人", 140),
     textColumn("notes", "备注", 260, { maxLength: 16 }),
-    { label: "更新日期", width: 186, render: (row) => row.updated },
+    {
+      label: "更新日期",
+      width: 186,
+      render: (row) => row.updated,
+      sortValue: (row) => row.updated,
+    },
   ],
   excel: {
     onImport: (file) => report(`导入 Excel · 已收到文件 ${file.name}`),

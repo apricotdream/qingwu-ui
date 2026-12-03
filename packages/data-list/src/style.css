@@ -46,6 +46,23 @@
   gap: 8px;
 }
 
+.qw-list-sorting,
+.qw-list-sorting label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.qw-list-sorting {
+  column-gap: 16px;
+  margin-inline-start: auto;
+}
+
+.qw-list-sort-scope > .qsel {
+  min-width: 96px;
+}
+
 .qw-list-selection {
   min-height: 54px;
   background: var(--qw-list-chrome);
@@ -177,6 +194,45 @@
   color: var(--qw-list-muted);
   font-size: var(--qw-text-sm);
   font-weight: 650;
+}
+
+.qw-list .qw-list-sort-button {
+  display: inline-flex;
+  gap: 5px;
+  max-width: 100%;
+  padding: 2px 0;
+  border-radius: var(--qw-radius-sm);
+  background: transparent;
+  color: inherit;
+  font: inherit;
+}
+
+.qw-list .qw-list-sort-button:is(:hover, :active, :disabled) {
+  transform: none;
+  box-shadow: none;
+  opacity: 1;
+}
+
+.qw-list .qw-list-sort-button:hover:not(:disabled),
+.qw-list th[aria-sort] .qw-list-sort-button {
+  color: var(--qw-list-accent);
+}
+
+.qw-list-sort-button > span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.qw-list-sort-button:not(:disabled)::after {
+  content: "↕";
+}
+
+.qw-list th[aria-sort="ascending"] .qw-list-sort-button::after {
+  content: "↑";
+}
+
+.qw-list th[aria-sort="descending"] .qw-list-sort-button::after {
+  content: "↓";
 }
 
 .qw-list td {
@@ -392,6 +448,11 @@
 }
 
 @container qingwu-list (max-width: 40rem) {
+  .qw-list-sorting {
+    width: 100%;
+    margin-inline-start: 0;
+  }
+
   .qw-list-count {
     margin-inline-start: 0;
   }
