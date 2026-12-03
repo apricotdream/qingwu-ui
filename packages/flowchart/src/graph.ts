@@ -42,6 +42,14 @@ export function parseFlowchartData(input: unknown): FlowchartData {
       if (node[key] !== undefined && typeof node[key] !== "string")
         throw new Error(`${key} 必须为字符串。`);
     }
+    const rule = node.unlock;
+    if (rule === undefined) continue;
+    if (!record(rule) || (rule.mode !== "all" && rule.mode !== "any")) {
+      throw new Error("unlock.mode 必须为 all 或 any。");
+    }
+    if (rule.mode === "any" && (!Array.isArray(rule.nodeIds) || !rule.nodeIds.length)) {
+      throw new Error("any 开放规则需要至少一个直接前置节点 ID。");
+    }
   }
   const pairs = new Set<string>();
   for (const edge of value.edges as unknown[]) {
@@ -67,15 +75,36 @@ export function parseFlowchartData(input: unknown): FlowchartData {
   }
   if (value.title !== undefined && typeof value.title !== "string")
     throw new Error("title 必须为字符串。");
+  if (
+    value.completedNodes !== undefined &&
+    (!Array.isArray(value.completedNodes) ||
+      value.completedNodes.some((id) => typeof id !== "string" || !ids.has(id)))
+  ) {
+    throw new Error("completedNodes 必须由已有节点 ID 组成。");
+  }
   const data = structuredClone({
     nodes: value.nodes as FlowchartNode[],
     edges: value.edges as FlowchartEdge[],
     title: value.title,
+    ...(value.completedNodes !== undefined ? { completedNodes: value.completedNodes } : {}),
     activeNode: value.activeNode,
     fixedNode: value.fixedNode,
     focusNode: value.focusNode,
   }) as FlowchartData;
-  new FlowGraph(data);
+  const graph = new FlowGraph(data);
+  for (const { id, unlock } of data.nodes) {
+    if (!unlock) continue;
+    const parents = graph.parents.get(id) ?? [];
+    if (
+      !parents.length ||
+      (unlock.mode === "any" && unlock.nodeIds.some((parent) => !parents.includes(parent)))
+    ) {
+      throw new Error(`节点 ${id} 的开放规则必须引用直接前置节点。`);
+    }
+  }
+  if (data.fixedNode && graph.lockedNodes(data.completedNodes).has(data.fixedNode)) {
+    throw new Error(`固定节点 ${data.fixedNode} 待前置完成。`);
+  }
   return data;
 }
 
@@ -126,6 +155,20 @@ export class FlowGraph {
       if (!collapsed.has(id)) queue.push(...(this.children.get(id) ?? []));
     }
     return visible;
+  }
+
+  lockedNodes(completedNodes?: readonly string[]): Set<string> {
+    const completed = new Set(completedNodes);
+    const locked = new Set<string>();
+    for (const { id, unlock } of this.nodes.values()) {
+      if (!unlock) continue;
+      const open =
+        unlock.mode === "all"
+          ? (this.parents.get(id) ?? []).every((parent) => completed.has(parent))
+          : unlock.nodeIds.some((parent) => completed.has(parent));
+      if (!open) locked.add(id);
+    }
+    return locked;
   }
 
   relatives(id: string, upstream = false): Set<string> {

@@ -6,6 +6,7 @@
     --qwf-ink: var(--ink, #263b30);
     --qwf-muted: var(--ink-2, #637563);
     --qwf-line: var(--line, #dce4db);
+    --qwf-locked: #a33136;
     width: 100%;
     min-width: 0;
     overflow: hidden;
@@ -131,6 +132,10 @@
     text-align: left;
     display: block;
   }
+  .qwf-root .qwf-card:disabled {
+    opacity: 1;
+    cursor: not-allowed;
+  }
   .qwf-outline {
     position: absolute;
     inset: 0;
@@ -208,6 +213,9 @@
   .qwf-future .qwf-node-sub {
     color: inherit;
   }
+  .qwf-card:disabled .qwf-node-type {
+    color: var(--qwf-locked);
+  }
   .qwf-future .qwf-node-symbol {
     color: inherit;
     background: var(--qwf-line);
@@ -268,6 +276,20 @@
   .qwf-edge.qwf-future,
   .qwf-arrow.qwf-future {
     stroke: var(--qwf-line);
+  }
+  .qwf-edge.qwf-locked,
+  .qwf-arrow.qwf-locked {
+    stroke: var(--qwf-locked);
+    stroke-width: 2;
+  }
+  .qwf-edge-block circle {
+    fill: var(--qwf-canvas);
+  }
+  .qwf-edge-block path {
+    fill: none;
+    stroke: var(--qwf-locked);
+    stroke-width: 2;
+    stroke-linecap: round;
   }
   .qwf-flow {
     fill: none;

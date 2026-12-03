@@ -8,4 +8,5 @@ export type {
   FlowchartOptions,
   FlowchartShape,
   FlowchartStyle,
+  FlowchartUnlockRule,
 } from "./types";

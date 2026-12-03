@@ -37,6 +37,54 @@ afterEach(() => {
 });
 
 describe("Flowchart", () => {
+  test("所有并行前置节点完成后开放汇合节点并移除红线标记", () => {
+    const data = sample();
+    const merge = data.nodes.find(({ id }) => id === "merge");
+    if (!merge) throw new Error("缺少汇合节点");
+    merge.unlock = { mode: "all" };
+    const onNodeClick = vi.fn();
+    const flow = mount({ ...data, completedNodes: ["a"], onNodeClick });
+    const card = () => flow.el.querySelector<HTMLButtonElement>('.qwf-card[data-id="merge"]');
+    const blockedLines = () =>
+      flow.el.querySelectorAll('.qwf-edge.qwf-locked[data-target="merge"]');
+    expect(card()?.disabled).toBe(true);
+    expect(blockedLines()).toHaveLength(2);
+    expect(flow.el.querySelectorAll(".qwf-edge-block")).toHaveLength(2);
+    expect(flow.setActiveNode("merge")).toBe(false);
+    card()?.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    expect(onNodeClick).not.toHaveBeenCalled();
+    flow.setCompletedNodes(["a", "b"]);
+    expect(card()?.disabled).toBe(false);
+    expect(blockedLines()).toHaveLength(0);
+    expect(flow.el.querySelectorAll(".qwf-edge-block")).toHaveLength(0);
+    card()?.click();
+    expect(flow.getData().activeNode).toBe("merge");
+    expect(flow.getData().completedNodes).toEqual(["a", "b"]);
+    expect(onNodeClick).toHaveBeenCalledTimes(1);
+    flow.setCompletedNodes(["a"]);
+    expect(flow.getData().activeNode).toBe("root");
+    expect(card()?.disabled).toBe(true);
+  });
+
+  test("任一开放规则只接受指定的直接前置节点", () => {
+    const data = sample();
+    const merge = data.nodes.find(({ id }) => id === "merge");
+    if (!merge) throw new Error("缺少汇合节点");
+    data.nodes.push({ id: "c", label: "采购" });
+    data.edges.push({ source: "root", target: "c" }, { source: "c", target: "merge" });
+    merge.unlock = { mode: "any", nodeIds: ["a", "b"] };
+    const flow = mount({ ...data, completedNodes: ["c"] });
+    expect(flow.isNodeOpen("merge")).toBe(false);
+    expect(() => flow.setFixedNode("merge")).toThrow("待前置完成");
+    flow.setCompletedNodes(["b"]);
+    expect(flow.isNodeOpen("merge")).toBe(true);
+    expect(() => flow.setCompletedNodes(["missing"])).toThrow("节点不存在");
+    expect(flow.isNodeOpen("merge")).toBe(true);
+    merge.unlock = { mode: "any", nodeIds: ["root"] };
+    expect(() => flow.setData(data)).toThrow("直接前置节点");
+    expect(flow.isNodeOpen("merge")).toBe(true);
+  });
+
   test("共享汇合节点仍可达时保留，所有入口收起后隐藏", () => {
     const flow = mount();
     flow.setExpanded("a", false);

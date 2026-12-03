@@ -39,7 +39,8 @@ export class Flowchart {
   private data: FlowchartData;
   private graph: FlowGraph;
   private collapsed = new Set<string>();
-  private active: string;
+  private locked = new Set<string>();
+  private active = "";
   private style: FlowchartStyle;
   private zoom = 1;
   private scale = 1;
@@ -56,7 +57,6 @@ export class Flowchart {
   ) {
     this.data = parseFlowchartData(options);
     this.graph = new FlowGraph(this.data);
-    this.active = this.data.fixedNode ?? this.data.activeNode ?? this.data.nodes[0]?.id ?? "";
     this.style = options.style ?? "business";
     this.el = element("div", "qwf-root");
     if (options.className) this.el.classList.add(...options.className.split(/\s+/).filter(Boolean));
@@ -126,8 +126,10 @@ export class Flowchart {
     this.collapsed = new Set(
       this.data.nodes.filter((n) => n.defaultExpanded === false).map((n) => n.id),
     );
+    this.locked = this.graph.lockedNodes(this.data.completedNodes);
     for (const id of [this.data.fixedNode, this.data.focusNode]) if (id) this.reveal(id);
     this.active = this.data.fixedNode ?? this.data.activeNode ?? this.data.nodes[0]?.id ?? "";
+    if (this.locked.has(this.active)) this.active = this.graph.roots[0] ?? "";
     this.zoom = 1;
     this.centered = Boolean(this.data.focusNode);
     this.focusTarget = this.data.focusNode;
@@ -146,9 +148,10 @@ export class Flowchart {
     if (button.dataset.action === "expand") {
       this.setExpanded(id, this.collapsed.has(id));
     } else {
+      if (this.locked.has(id)) return;
       this.setActiveNode(id);
       const node = this.graph.nodes.get(id);
-      if (node) this.options.onNodeClick?.({ ...node });
+      if (node) this.options.onNodeClick?.(structuredClone(node));
     }
   };
 
@@ -180,7 +183,9 @@ export class Flowchart {
     card.type = "button";
     card.dataset.action = "activate";
     card.dataset.id = node.id;
-    card.setAttribute("aria-label", `激活${node.label}`);
+    const locked = this.locked.has(node.id);
+    card.disabled = locked;
+    card.setAttribute("aria-label", locked ? `${node.label}，待前置完成` : `激活${node.label}`);
     card.setAttribute("aria-pressed", String(node.id === this.active));
     const top = element("span", "qwf-node-top");
     const symbol = element(
@@ -189,7 +194,10 @@ export class Flowchart {
       state === "active" ? "◉" : state === "upstream" ? "✓" : "≡",
     );
     symbol.setAttribute("aria-hidden", "true");
-    top.append(symbol, element("span", "qwf-node-type", node.type ?? "节点"));
+    top.append(
+      symbol,
+      element("span", "qwf-node-type", locked ? "待前置完成" : (node.type ?? "节点")),
+    );
     const label = element("span", "qwf-node-label", node.label);
     label.title = node.label;
     const description = node.description ?? node.role ?? "";
@@ -248,7 +256,9 @@ export class Flowchart {
       "aria-hidden": "true",
     });
     const defs = svg("defs");
-    for (const state of ["upstream", "neutral", "future"]) {
+    const edgeStates = ["upstream", "neutral", "future"];
+    if (this.locked.size) edgeStates.push("locked");
+    for (const state of edgeStates) {
       const marker = svg("marker", {
         id: `${this.markerPrefix}-${state}`,
         viewBox: "0 0 10 10",
@@ -277,11 +287,14 @@ export class Flowchart {
       const d = `M${x1},${y1} C${x1 + 32},${y1} ${x2 - 32},${y2} ${x2},${y2}`;
       const flowing =
         upstream.has(edge.source) && (upstream.has(edge.target) || edge.target === this.active);
-      const state = flowing
-        ? "upstream"
-        : edge.source === this.active || downstream.has(edge.target)
-          ? "future"
-          : "neutral";
+      const locked = this.locked.has(edge.target);
+      const state = locked
+        ? "locked"
+        : flowing
+          ? "upstream"
+          : edge.source === this.active || downstream.has(edge.target)
+            ? "future"
+            : "neutral";
       lines.append(
         svg("path", {
           d,
@@ -291,11 +304,22 @@ export class Flowchart {
           "marker-end": `url(#${this.markerPrefix}-${state})`,
         }),
       );
-      if (flowing) lines.append(svg("path", { d, class: "qwf-flow" }));
+      const middleX = (x1 + x2) / 2;
+      const middleY = (y1 + y2) / 2;
+      if (locked) {
+        const block = svg("g", {
+          class: "qwf-edge-block",
+          transform: `translate(${middleX} ${middleY})`,
+        });
+        block.append(svg("circle", { r: 7 }), svg("path", { d: "M-3 -3 L3 3 M3 -3 L-3 3" }));
+        lines.append(block);
+      } else if (flowing) {
+        lines.append(svg("path", { d, class: "qwf-flow" }));
+      }
       if (edge.label) {
         const text = svg("text", {
-          x: (x1 + x2) / 2,
-          y: (y1 + y2) / 2 - 12,
+          x: middleX,
+          y: middleY - 12,
           "text-anchor": "middle",
           class: "qwf-edge-label",
         });
@@ -364,6 +388,28 @@ export class Flowchart {
     return structuredClone({ ...this.data, activeNode: this.active });
   }
 
+  isNodeOpen(id: string): boolean {
+    if (!this.graph.nodes.has(id)) throw new Error(`节点不存在：${id}`);
+    return !this.locked.has(id);
+  }
+
+  /** 以业务提供的完成状态替换当前进度，并更新下游节点的开放状态。 */
+  setCompletedNodes(ids: readonly string[]): void {
+    const completed = [...new Set(ids)];
+    for (const id of completed) {
+      if (!this.graph.nodes.has(id)) throw new Error(`节点不存在：${id}`);
+    }
+    this.data.completedNodes = completed;
+    this.locked = this.graph.lockedNodes(completed);
+    if (this.data.fixedNode && this.locked.has(this.data.fixedNode)) delete this.data.fixedNode;
+    const previous = this.active;
+    if (this.locked.has(previous)) this.active = this.graph.roots[0] ?? "";
+    this.render();
+    const active = this.graph.nodes.get(this.active);
+    if (active && this.active !== previous)
+      this.options.onActiveChange?.(this.active, structuredClone(active));
+  }
+
   setStyle(style: FlowchartStyle): void {
     if (style !== "business" && style !== "sketch")
       throw new Error("style 只支持 business 或 sketch。");
@@ -374,17 +420,19 @@ export class Flowchart {
   setActiveNode(id: string): boolean {
     const node = this.graph.nodes.get(id);
     if (!node) throw new Error(`节点不存在：${id}`);
+    if (this.locked.has(id)) return false;
     if (this.data.fixedNode && this.data.fixedNode !== id) return false;
     if (id === this.active) return true;
     this.reveal(id);
     this.active = id;
     this.render();
-    this.options.onActiveChange?.(id, { ...node });
+    this.options.onActiveChange?.(id, structuredClone(node));
     return true;
   }
 
   setFixedNode(id: string | null): void {
     if (id !== null && !this.graph.nodes.has(id)) throw new Error(`节点不存在：${id}`);
+    if (id !== null && this.locked.has(id)) throw new Error(`节点 ${id} 待前置完成。`);
     if (id === null) delete this.data.fixedNode;
     else {
       this.data.fixedNode = id;
@@ -392,7 +440,7 @@ export class Flowchart {
       const changed = this.active !== id;
       this.active = id;
       const node = this.graph.nodes.get(id);
-      if (changed && node) this.options.onActiveChange?.(id, { ...node });
+      if (changed && node) this.options.onActiveChange?.(id, structuredClone(node));
     }
     this.render();
   }
@@ -406,11 +454,11 @@ export class Flowchart {
     if (this.data.fixedNode && !visible.has(this.data.fixedNode)) return false;
     this.collapsed = next;
     const changed = !visible.has(this.active);
-    if (changed) this.active = id;
+    if (changed) this.active = this.locked.has(id) ? (this.graph.roots[0] ?? id) : id;
     this.render();
     if (changed) {
-      const node = this.graph.nodes.get(id);
-      if (node) this.options.onActiveChange?.(id, { ...node });
+      const node = this.graph.nodes.get(this.active);
+      if (node) this.options.onActiveChange?.(this.active, structuredClone(node));
     }
     this.options.onExpandChange?.(id, expanded);
     return true;
