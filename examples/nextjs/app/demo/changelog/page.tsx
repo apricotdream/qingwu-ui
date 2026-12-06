@@ -3,6 +3,17 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.4.1",
+    date: "2026-12-06",
+    tag: "calendar",
+    changes: [
+      {
+        type: "improve",
+        text: "补充日历任务的 README 示例、属性和排序说明，npm 安装包随附更新日志。",
+      },
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-06",
     tag: "calendar",

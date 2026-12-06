@@ -1,7 +1,7 @@
 {
   "name": "@qingwu-ui/calendar",
-  "version": "1.4.0",
-  "description": "青梧 UI 农历与备忘日历 —— 框架无关，支持农历、节假日、节气、日期范围标记与日期记事",
+  "version": "1.4.1",
+  "description": "青梧 UI 农历与备忘日历 —— 框架无关，支持农历、节假日、节气、日期范围标记、记事与任务",
   "type": "module",
   "license": "Apache-2.0",
   "sideEffects": [
@@ -25,7 +25,8 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
-    "dist"
+    "dist",
+    "CHANGELOG.md"
   ],
   "scripts": {
     "build": "tsdown && bun build src/index.ts --target=browser --format=esm --outfile=dist/browser.mjs && bun ../../../tooling/build-css.ts dist/style.css src/style.css",
