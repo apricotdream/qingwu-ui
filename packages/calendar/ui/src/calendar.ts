@@ -9,6 +9,7 @@ import type {
   CalendarMode,
   CalendarNoteChange,
   CalendarNotes,
+  CalendarTasks,
   CalendarUiOptions,
   DetailPosition,
   HolidayConfig,
@@ -85,6 +86,7 @@ export class Calendar {
   private readonly onNotesChangeCb?: (changes: CalendarNoteChange[]) => void;
   private notes: CalendarNotes;
   private draftNotes: CalendarNotes;
+  private readonly tasks?: CalendarTasks;
   /** 控制点击日期后右侧详情面板的显示 */
   private readonly showDetailPanel: boolean;
   /** 详情面板悬浮方式：inside 内覆盖浮层（不改面板宽）/ left 左展开 / right 右展开 */
@@ -154,6 +156,16 @@ export class Calendar {
     this.notes = { ...opts.notes };
     this.draftNotes = { ...this.notes };
     this.onNotesChangeCb = opts.onNotesChange;
+    if (opts.enableTasks) {
+      this.tasks = Object.fromEntries(
+        Object.entries(opts.tasks ?? {}).map(([date, tasks]) => [
+          date,
+          tasks
+            .map((task) => ({ ...task }))
+            .sort((a, b) => (a.time ?? "24:00").localeCompare(b.time ?? "24:00")),
+        ]),
+      );
+    }
     this.showDetailPanel = opts.showDetailPanel ?? true;
     this.detailPosition = opts.detailPosition ?? "right";
     this.holidays = opts.holidays ?? {};
@@ -222,6 +234,7 @@ export class Calendar {
     this.overlay.hidden = true;
     /* 详情悬浮方向 class（is-detail-inside/left/right） */
     this.overlay.classList.add(`is-detail-${this.detailPosition}`);
+    this.overlay.classList.toggle("is-task-calendar", this.tasks !== undefined);
     this.overlay.classList.toggle(
       "is-memo-calendar",
       this.enableNotes || this.markedRanges.length > 0,
@@ -893,7 +906,6 @@ export class Calendar {
       const cell = el("div", "qw-cal-cell") as HTMLElement;
       cell.dataset.date = iso;
       cell.setAttribute("role", "gridcell");
-      cell.setAttribute("aria-label", iso);
       cell.toggleAttribute("data-today", isToday);
       cell.toggleAttribute("data-selected", isSelected);
 
@@ -941,13 +953,34 @@ export class Calendar {
         const dot = el("span", "qw-cal-note-dot");
         dot.setAttribute("aria-hidden", "true");
         cell.append(dot);
-        cell.setAttribute("aria-label", `${iso}，有记事`);
       }
+      const previews = isCurrentMonth ? this.tasks?.[iso]?.slice(0, 3) : undefined;
+      if (previews?.length) {
+        const list = el("span", "qw-cal-cell-tasks");
+        for (const { title } of previews) {
+          const item = el("span", "qw-cal-task-preview");
+          item.textContent = title;
+          list.append(item);
+        }
+        cell.append(list);
+      }
+      this.updateDayLabel(cell, iso);
 
       frag.append(cell);
     }
 
     this.grid.append(frag);
+  }
+
+  private updateDayLabel(cell: HTMLElement, iso: string): void {
+    const labels = [iso];
+    if (this.enableNotes && this.draftNotes[iso]) labels.push("有记事");
+    if (this.tasks) {
+      for (const preview of cell.querySelectorAll(".qw-cal-task-preview")) {
+        labels.push(preview.textContent ?? "");
+      }
+    }
+    cell.setAttribute("aria-label", labels.join("，"));
   }
 
   private selectDate(date: Date, rerender: boolean): void {
@@ -992,7 +1025,8 @@ export class Calendar {
     sideCloseBtn.addEventListener("click", () => this.hideDetail());
     this.detailContent.append(sideCloseBtn);
 
-    // 在内置日期概览后插入编辑区，原有节日、节气和黄历内容继续保留。
+    // 在内置日期概览后插入任务和记事，原有节日、节气和黄历内容继续保留。
+    const taskSection = this.tasks ? this.createTaskList(date) : null;
     const noteSection = this.enableNotes ? this.createNoteEditor(date) : null;
 
     for (const p of this.panelProviders) {
@@ -1004,14 +1038,48 @@ export class Calendar {
       } else {
         this.detailContent.append(out);
       }
-      if (p.id === "detail" && noteSection) {
+      if (p.id === "detail" && (taskSection || noteSection)) {
         const firstSection = this.detailContent.querySelector(".qw-detail-section");
-        if (firstSection) firstSection.before(noteSection);
-        else this.detailContent.append(noteSection);
+        const sections = [taskSection, noteSection].filter((section) => section !== null);
+        if (firstSection) firstSection.before(...sections);
+        else this.detailContent.append(...sections);
       }
     }
 
     this.detailPanel.classList.add("is-active");
+  }
+
+  private createTaskList(date: Date): HTMLElement {
+    const tasks = this.tasks?.[formatDate(date)] ?? [];
+    const section = el("section", "qw-detail-section qw-cal-tasks");
+    const heading = el("div", "qw-cal-task-heading");
+    heading.append(
+      el("h3", "qw-detail-label", "当日任务"),
+      el("span", undefined, `${tasks.length} 项`),
+    );
+    section.append(heading);
+
+    if (!tasks.length) {
+      section.append(el("p", "qw-detail-text", "当天暂无任务"));
+      return section;
+    }
+
+    const list = el("ol", "qw-cal-task-list");
+    for (const { title, time } of tasks) {
+      const item = el("li", "qw-cal-task-item");
+      const label = el("span");
+      label.textContent = title;
+      item.append(label);
+      if (time) {
+        const timeLabel = el("time") as HTMLTimeElement;
+        timeLabel.dateTime = time;
+        timeLabel.textContent = time;
+        item.append(timeLabel);
+      }
+      list.append(item);
+    }
+    section.append(list);
+    return section;
   }
 
   private createNoteEditor(date: Date): HTMLElement {
@@ -1050,7 +1118,7 @@ export class Calendar {
           marker.setAttribute("aria-hidden", "true");
           cell.append(marker);
         } else if (!textarea.value) dot?.remove();
-        cell.setAttribute("aria-label", textarea.value ? `${iso}，有记事` : iso);
+        this.updateDayLabel(cell, iso);
       }
     });
     heading.append(el("span", "qw-detail-label", "当日记事"), status);

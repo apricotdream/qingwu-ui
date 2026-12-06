@@ -34,6 +34,8 @@ export type {
   CalendarMarkedRange,
   CalendarNoteChange,
   CalendarNotes,
+  CalendarTask,
+  CalendarTasks,
   CalendarUiOptions,
   HolidayConfig,
 } from "./types";

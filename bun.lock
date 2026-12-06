@@ -180,7 +180,7 @@
     },
     "packages/calendar/ui": {
       "name": "@qingwu-ui/calendar",
-      "version": "1.3.0",
+      "version": "1.4.0",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",

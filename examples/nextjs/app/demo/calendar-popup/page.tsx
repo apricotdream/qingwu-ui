@@ -2,6 +2,7 @@
 
 import {
   Calendar,
+  type CalendarTasks,
   getLunarDayName,
   getLunarFestival,
   getLunarMonthName,
@@ -179,6 +180,50 @@ function DisabledCalendar({ ruleTitle }: { ruleTitle: string }) {
 const snippet = (stmt: string, destroy?: string) =>
   genAll({ meta: PKG.calendar, symbol: "Calendar", stmt, destroy });
 
+const DEMO_TASKS: CalendarTasks = {
+  "2026-12-08": [{ title: "方案评审" }, { title: "日历联调" }, { title: "文案校对" }],
+  "2026-12-10": [
+    { time: "09:30", title: "晨会同步" },
+    { time: "11:00", title: "日历评审" },
+    { time: "14:00", title: "交互联调" },
+    { time: "15:30", title: "窄屏走查" },
+    { time: "17:00", title: "验收反馈" },
+  ],
+};
+
+function TaskCalendarDemo() {
+  const root = useRef<HTMLDivElement>(null);
+  const [enabled, setEnabled] = useState(true);
+  useEffect(() => {
+    if (!root.current) return;
+    const calendar = new Calendar(root.current, {
+      dateOnly: true,
+      selected: new Date(2026, 11, 10),
+      enableTasks: enabled,
+      tasks: DEMO_TASKS,
+    });
+    return () => calendar.destroy();
+  }, [enabled]);
+
+  return (
+    <DemoCard
+      title="日期任务"
+      desc="enableTasks 默认关闭。开启后，12 月 10 日在月历显示前三条任务，在日期详情显示全部五条。"
+      full
+    >
+      <label>
+        <input
+          type="checkbox"
+          checked={enabled}
+          onChange={(event) => setEnabled(event.target.checked)}
+        />{" "}
+        显示日期任务
+      </label>
+      <div ref={root} />
+    </DemoCard>
+  );
+}
+
 /* 详情悬浮方式三实例并排演示 */
 function DetailPositionDemo() {
   const r1 = useRef<HTMLDivElement>(null);
@@ -291,6 +336,7 @@ export default function CalendarPopupPage() {
 
       <HolidayDataDemo />
       <MemoDemo />
+      <TaskCalendarDemo />
 
       {/* ---- 详情悬浮方式（detailPosition） ---- */}
       <DemoCard

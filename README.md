@@ -46,7 +46,7 @@ import "@qingwu-ui/ai-editor/styles";
 | 包名 | 定位 | 版本 |
 |---|---|---|
 | [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI 富文本编辑器（Tiptap + React 19）+ Web Clipper 扩展 | 1.3.0 |
-| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 | 1.3.0 |
+| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 | 1.4.0 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | 搜索框 / 命令面板：打字机占位、全键盘导航、分类筛选 | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | 下拉选择器：手风琴错峰动画、自适应翻转、视口高度钳制 | 1.0.0 |
 | [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast 通知：ARIA live region、Promise 链、队列管理 | 1.0.0 |

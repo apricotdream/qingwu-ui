@@ -26,6 +26,36 @@ it("日期说明和角标只显示文字，不解析外部数据中的 HTML", ()
   cal.destroy();
 });
 
+it.each([undefined, true])("日期任务开关为 %s 时控制月历和详情的任务显示", (enableTasks) => {
+  const cal = new Calendar(mount(), {
+    selected: new Date(2026, 11, 10),
+    enableTasks,
+    tasks: {
+      "2026-12-10": [
+        { title: "无时间" },
+        { time: "14:00", title: "下午" },
+        { time: "08:00", title: "早上" },
+        { time: "12:00", title: "中午" },
+        { time: "17:00", title: "<b>晚间</b>" },
+      ],
+    },
+  });
+  cal.open();
+  const grid = document.querySelector(".qw-cal-grid")!;
+  const previews = Array.from(
+    grid.querySelectorAll(".qw-cal-task-preview"),
+    (node) => node.textContent,
+  );
+  const items = Array.from(
+    document.querySelectorAll(".qw-cal-task-item > span"),
+    (node) => node.textContent,
+  );
+  expect(previews).toEqual(enableTasks ? ["早上", "中午", "下午"] : []);
+  expect(items).toEqual(enableTasks ? ["早上", "中午", "下午", "<b>晚间</b>", "无时间"] : []);
+  expect(document.querySelector(".qw-cal-task-item b")).toBeNull();
+  cal.destroy();
+});
+
 describe("Calendar · 预设时分秒", () => {
   it("构造时带时分秒的 selected，输入框与 getSelectedDate 都保留时间", () => {
     const cal = new Calendar(mount(), { selected: "2026-08-15 12:34:56" });
@@ -173,7 +203,9 @@ describe("Calendar · 用户 Provider 追加", () => {
 
 describe("Calendar · 焦点管理（最小档）", () => {
   it("打开后焦点移到「今天」按钮", () => {
-    // 选中日非今天，保证「今天」按钮可见
+    // 选中日不在当前月，保证「今天」按钮可见。
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date(2026, 10, 1));
     const cal = new Calendar(mount(), { selected: "2026-12-25" });
     cal.open();
     expect(document.activeElement).toBe(document.querySelector(".qw-cal-today-btn"));

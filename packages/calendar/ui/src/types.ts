@@ -32,6 +32,15 @@ export interface CalendarNoteChange {
   content: string;
 }
 
+export interface CalendarTask {
+  title: string;
+  /** 任务时间，格式为 HH:mm；未指定时间的任务排在当天末尾。 */
+  time?: string;
+}
+
+/** 按 YYYY-MM-DD 提供的任务列表。 */
+export type CalendarTasks = Record<string, readonly CalendarTask[]>;
+
 /** 日历组件选项 */
 export interface CalendarUiOptions {
   /** 展示形态：modal（默认，全屏居中弹窗）/ popover（紧凑浮层，锚定输入框下方） */
@@ -60,6 +69,10 @@ export interface CalendarUiOptions {
   notes?: CalendarNotes;
   /** 点击确认后回发所有实际修改的记事；取消或未修改均不回发。 */
   onNotesChange?: (changes: CalendarNoteChange[]) => void;
+  /** 开启日期任务（默认 false）；日格最多显示前三条，完整列表在日期详情。 */
+  enableTasks?: boolean;
+  /** 日期任务数据；需开启 enableTasks，完整列表需开启 showDetailPanel。 */
+  tasks?: CalendarTasks;
   /** 是否开启日历详情面板（右侧农历/节气/节日/黄历信息；默认 true） */
   showDetailPanel?: boolean;
   /** 详情面板悬浮方式（默认 `right`：右侧展开、面板加宽；`left`：左侧展开、面板向左加宽；

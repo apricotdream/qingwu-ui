@@ -3,6 +3,17 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.4.0",
+    date: "2026-12-06",
+    tag: "calendar",
+    changes: [
+      {
+        type: "feat",
+        text: "日历新增日期任务。开启 enableTasks 后，每个日期下方最多显示三条任务，点击日期可在详情中查看完整列表。",
+      },
+    ],
+  },
+  {
     version: "0.1.0",
     date: "2026-12-01",
     tag: "loading",
