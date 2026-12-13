@@ -3,6 +3,21 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.4.0",
+    date: "2026-12-13",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "feat",
+        text: "AI 编辑器新增 allowManualListNumber 属性，默认关闭。开启后，在段落或有序列表项开头输入「2. 」即可从 2 开始编号，回车后从 3 继续。",
+      },
+      {
+        type: "fix",
+        text: "修复选中列表首项或整组后按 Tab 导致焦点跳出编辑器的问题，以及有序列表徽标忽略起始序号的问题。",
+      },
+    ],
+  },
+  {
     version: "1.4.1",
     date: "2026-12-06",
     tag: "calendar",

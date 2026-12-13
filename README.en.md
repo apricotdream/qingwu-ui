@@ -43,7 +43,7 @@ Full docs (install / props / AI providers / clipper extension) in [`packages/ai-
 
 | Package | What it is | Version |
 |---|---|---|
-| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI rich-text editor (Tiptap + React 19) + Web Clipper extension | 1.3.0 |
+| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI rich-text editor (Tiptap + React 19) + Web Clipper extension | 1.4.0 |
 | [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | Self-rendering calendar with lunar dates, solar terms, holidays, an almanac, and daily tasks | 1.4.1 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | Search box / command palette: typewriter placeholders, keyboard nav, categories | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | Dropdown select: accordion stagger animation, adaptive flip, viewport height clamping | 1.0.0 |

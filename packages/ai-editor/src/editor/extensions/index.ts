@@ -55,6 +55,7 @@ import { CodeBlock } from "./code-block";
 import { ImageUpload } from "./image-upload";
 import { ImeCommitSpaceGuard } from "./ime-commit-space-guard";
 import { InlineCode } from "./inline-code-end";
+import { ListEditing } from "./list-editing";
 import { ListQuoteHighlight } from "./list-quote-highlight";
 import { MathBlock, MathInline } from "./math";
 import { ObsidianMarkdown } from "./obsidian-markdown";
@@ -85,6 +86,7 @@ export {
 
 export interface EditorExtensionsConfig {
   placeholder?: string;
+  allowManualListNumber?: boolean;
   maxLength?: number;
   /** 单文件上传大小上限（字节），0 表示不限制 */
   maxAttachmentSize?: number;
@@ -146,6 +148,7 @@ export function getEditorExtensions(config: EditorExtensionsConfig = {}): AnyExt
     RelativeMedia,
     ObsidianMarkdown,
     ChineseEmphasis,
+    ListEditing.configure({ allowManualListNumber: config.allowManualListNumber ?? false }),
     SearchHighlight,
     ListQuoteHighlight,
     ImeCommitSpaceGuard,

@@ -229,6 +229,8 @@ export interface QingWuAIEditorProps {
   showToc?: boolean;
   /** 是否启用全文搜索：true 唤起 Ctrl+F 搜索浮层（默认），false 禁用且不拦截快捷键 */
   showSearch?: boolean;
+  /** 允许在段落或有序列表项开头输入「数字. 空格」独立指定编号，默认关闭。 */
+  allowManualListNumber?: boolean;
   /** 编辑器实例就绪回调（Web Clipper 接收器据此调用 commands.insertContent） */
   onEditorReady?: (editor: Editor) => void;
   /** 是否立即渲染编辑器；SSR/Next.js 场景建议配合 dynamic import ssr:false 后传 true */
@@ -256,6 +258,7 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
   showToolbar = true,
   showToc = true,
   showSearch = true,
+  allowManualListNumber = false,
   onEditorReady,
   immediatelyRender,
   onToast,
@@ -462,6 +465,7 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
 
   const editor = useEditor({
     extensions: getEditorExtensions({
+      allowManualListNumber,
       placeholder: placeholder || t("editor.placeholder"),
       maxLength,
       maxAttachmentSize,
@@ -573,6 +577,7 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
     if (!editor) return;
     editor.setOptions({
       extensions: getEditorExtensions({
+        allowManualListNumber,
         placeholder: placeholder || t("editor.placeholder"),
         maxLength,
         maxAttachmentSize,
@@ -580,7 +585,11 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
       }),
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [placeholder, maxLength, maxAttachmentSize, maxTotalAttachmentSize]);
+  }, [placeholder, maxLength, maxAttachmentSize, maxTotalAttachmentSize, allowManualListNumber]);
+
+  useEffect(() => {
+    if (editor) editor.storage.listEditing.allowManualListNumber = allowManualListNumber;
+  }, [editor, allowManualListNumber]);
 
   // initialContent 变化时 setContent 更新文档，避免 remount 丢 undo；用 ref 记录上次值防重复
   const lastInitialContentRef = useRef<string | object>(initialContent);

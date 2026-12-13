@@ -22,6 +22,33 @@ function position(text: string) {
 afterEach(() => editor?.destroy());
 
 describe("列表 Tab 缩进", () => {
+  it.each(["ol", "ul"])("%s 选中首项时拦截 Tab，反向缩进恢复原选区", (tag) => {
+    setup(tag);
+    const from = position("第一项");
+    editor.commands.setTextSelection({ from, to: from + 3 });
+    const before = editor.getJSON();
+    const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+    editor.view.dom.dispatchEvent(event);
+    expect(event.defaultPrevented).toBe(true);
+    const list = editor.state.doc.firstChild!;
+    expect(list.firstChild!.attrs.indent).toBe(1);
+    expect(list.child(1).attrs.indent).toBe(0);
+    editor.commands.keyboardShortcut("Shift-Tab");
+    expect(editor.getJSON()).toEqual(before);
+    expect(editor.state.selection).toMatchObject({ from, to: from + 3 });
+  });
+
+  it.each(["ol", "ul"])("%s 全选缩进可保存并退回", (tag) => {
+    setup(tag);
+    editor.commands.selectAll();
+    editor.commands.keyboardShortcut("Tab");
+    editor.commands.setContent(editor.getHTML());
+    editor.state.doc.firstChild!.forEach((item) => expect(item.attrs.indent).toBe(1));
+    editor.commands.selectAll();
+    editor.commands.keyboardShortcut("Shift-Tab");
+    editor.state.doc.firstChild!.forEach((item) => expect(item.attrs.indent).toBe(0));
+  });
+
   it.each(["ol", "ul"])("%s 的第二项缩进与反向缩进保留内容和光标", (tag) => {
     setup(tag);
     editor.commands.setTextSelection(position("第二项") + 1);
@@ -54,5 +81,43 @@ describe("列表 Tab 缩进", () => {
     expect(list.childCount).toBe(1);
     expect(list.firstChild!.lastChild!.childCount).toBe(2);
     expect(list.textContent).toBe("第一项第二项第三项");
+  });
+});
+
+describe("手动编号", () => {
+  function typeNumber(content: string, allowManualListNumber?: boolean) {
+    editor = new Editor({
+      extensions: getEditorExtensions({ allowManualListNumber }),
+      content,
+    });
+    const pos = position("2.") + 2;
+    editor.commands.setTextSelection(pos);
+    editor.view.someProp("handleTextInput", (handle) =>
+      handle(editor.view, pos, pos, " ", () => editor.state.tr.insertText(" ")),
+    );
+  }
+
+  it("默认沿用自动合并列表的规则", () => {
+    typeNumber("<ol><li>上一项</li></ol><p>2.</p>");
+    expect(editor.state.doc.firstChild!.childCount).toBe(2);
+  });
+
+  it("开启后即使序号连续，也独立创建列表", () => {
+    typeNumber("<ol><li>上一项</li></ol><p>2.</p>", true);
+    expect(editor.state.doc.firstChild!.childCount).toBe(1);
+    expect(editor.state.doc.child(1).attrs.start).toBe(2);
+  });
+
+  it("重设当前项后回车不复制指定值，保存后保留编号", () => {
+    typeNumber('<ol start="5"><li>上一项</li><li>2.</li></ol>', true);
+    editor.commands.insertContent("当前项");
+    editor.commands.keyboardShortcut("Enter");
+    editor.commands.insertContent("下一项");
+    editor.commands.setContent(editor.getHTML());
+    const list = editor.state.doc.firstChild!;
+    expect(list.attrs.start).toBe(5);
+    expect(list.child(1).attrs.value).toBe(2);
+    expect(list.child(1).textContent).toBe("当前项");
+    expect(list.child(2).attrs.value).toBeNull();
   });
 });

@@ -13,6 +13,15 @@ interface Note {
 
 const NOTES: Note[] = [
   {
+    version: "1.4.0",
+    date: "2026-12-13",
+    items: [
+      "开启 allowManualListNumber 后，在段落或有序列表项开头输入「2. 」即可从 2 开始编号，回车后接着显示 3。",
+      "选中有序或无序列表的首项或整组时，按 Tab 缩进、Shift+Tab 退回，焦点留在编辑器中。",
+      "修复有序列表徽标忽略起始序号的问题。",
+    ],
+  },
+  {
     version: "1.3.0",
     date: "2026-11-20",
     items: [
