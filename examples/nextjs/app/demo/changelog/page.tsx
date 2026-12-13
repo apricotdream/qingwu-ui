@@ -3,6 +3,17 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.4.1",
+    date: "2026-12-13",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "fix",
+        text: "AI 编辑器将 DOMPurify 的最低版本提高到 3.5.1。已有项目请同步检查锁文件中的 markdown-it 和 undici 版本。",
+      },
+    ],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-13",
     tag: "ai-editor",

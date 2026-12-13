@@ -13,6 +13,11 @@ interface Note {
 
 const NOTES: Note[] = [
   {
+    version: "1.4.1",
+    date: "2026-12-13",
+    items: ["将 HTML 清洗依赖 DOMPurify 的最低版本提高到 3.5.1，修复模板清洗相关的安全风险。"],
+  },
+  {
     version: "1.4.0",
     date: "2026-12-13",
     items: [

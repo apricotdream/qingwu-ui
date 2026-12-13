@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/ai-editor",
-  "version": "1.4.0",
+  "version": "1.4.1",
   "description": "青梧 AI 编辑器 —— 面向中文用户的智能富文本编辑器，基于 Tiptap + React 19",
   "type": "module",
   "license": "Apache-2.0",
@@ -91,7 +91,7 @@
     "@tiptap/suggestion": "^3.32.0",
     "cmdk": "^1.1.1",
     "dom-docx": "1.0.4",
-    "dompurify": "^3.4.17",
+    "dompurify": "^3.5.1",
     "highlight.js": "~11.11.0",
     "jszip": "3.10.2",
     "katex": "^0.19.0",
