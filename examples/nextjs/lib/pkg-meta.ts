@@ -49,6 +49,7 @@ function define(
 }
 
 export const PKG = {
+  cascader: define("@qingwu-ui/cascader", "1.0.0"),
   select: define("@qingwu-ui/select", "1.0.0"),
   button: define("@qingwu-ui/button", "1.0.0"),
   upload: define("@qingwu-ui/upload", "1.1.0"),

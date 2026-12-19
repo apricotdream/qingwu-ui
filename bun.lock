@@ -22,6 +22,7 @@
         "@qingwu-ui/button": "workspace:*",
         "@qingwu-ui/calendar": "workspace:*",
         "@qingwu-ui/carousel": "workspace:*",
+        "@qingwu-ui/cascader": "workspace:*",
         "@qingwu-ui/confirm": "workspace:*",
         "@qingwu-ui/flowchart": "workspace:*",
         "@qingwu-ui/modal": "workspace:*",
@@ -197,6 +198,19 @@
     "packages/carousel": {
       "name": "@qingwu-ui/carousel",
       "version": "1.0.1",
+      "devDependencies": {
+        "@qingwu-ui/tsconfig": "workspace:*",
+        "@size-limit/preset-small-lib": "^13.0.1",
+        "happy-dom": "^21.0.4",
+        "size-limit": "^13.0.1",
+        "tsdown": "^0.22.14",
+        "typescript": "^7.0.2",
+        "vitest": "^4.1.12",
+      },
+    },
+    "packages/cascader": {
+      "name": "@qingwu-ui/cascader",
+      "version": "1.0.0",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -725,6 +739,8 @@
     "@qingwu-ui/calendar": ["@qingwu-ui/calendar@workspace:packages/calendar/ui"],
 
     "@qingwu-ui/carousel": ["@qingwu-ui/carousel@workspace:packages/carousel"],
+
+    "@qingwu-ui/cascader": ["@qingwu-ui/cascader@workspace:packages/cascader"],
 
     "@qingwu-ui/confirm": ["@qingwu-ui/confirm@workspace:packages/confirm"],
 

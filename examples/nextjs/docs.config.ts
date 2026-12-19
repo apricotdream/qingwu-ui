@@ -1011,6 +1011,14 @@ export const COMPONENT_SECTIONS: DocSection[] = [
         icon: ICON_SEARCH,
       },
       {
+        href: "/demo/cascader",
+        title: "Cascader 级联下拉框",
+        en: "Cascader",
+        desc: "点击或悬停展开下一级，支持异步加载、父子联动多选和响应式标签。",
+        keywords: ["级联", "下拉", "cascader", "多选", "异步加载"],
+        icon: ICON_LIST,
+      },
+      {
         href: "/demo/select",
         title: "Select 下拉选择",
         en: "Select",

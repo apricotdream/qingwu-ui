@@ -17,6 +17,7 @@
     "@qingwu-ui/ai-editor": "workspace:*",
     "@qingwu-ui/button": "workspace:*",
     "@qingwu-ui/carousel": "workspace:*",
+    "@qingwu-ui/cascader": "workspace:*",
     "@qingwu-ui/calendar": "workspace:*",
     "@qingwu-ui/confirm": "workspace:*",
     "@qingwu-ui/flowchart": "workspace:*",
