@@ -49,6 +49,7 @@ import "@qingwu-ui/ai-editor/styles";
 | [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 / 日期任务 | 1.4.1 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | 搜索框 / 命令面板：打字机占位、全键盘导航、分类筛选 | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | 下拉选择器：手风琴错峰动画、自适应翻转、视口高度钳制 | 1.0.0 |
+| [`@qingwu-ui/cascader`](./packages/cascader/README.md) | 级联下拉框，支持异步加载、可配置的展开延迟和父子联动多选 | 1.1.0 |
 | [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast 通知：ARIA live region、Promise 链、队列管理 | 1.0.0 |
 | [`@qingwu-ui/upload`](./packages/upload/README.md) | 图片上传：拖拽 / 按钮触发、客户端压缩（原图 / WebP / AVIF） | 1.1.0 |
 | [`@qingwu-ui/button`](./packages/button/README.md) | 胶囊形按钮：default / primary / amber / icon | 1.0.0 |
@@ -189,6 +190,7 @@ qingwu-ui/
 │   ├── calendar/ui/     # @qingwu-ui/calendar —— 自渲染日历（农历 / 节气 / 节日 / 黄历）
 │   ├── search/          # @qingwu-ui/search —— 搜索框 / 命令面板
 │   ├── select/          # @qingwu-ui/select —— 下拉选择器
+│   ├── cascader/        # @qingwu-ui/cascader —— 级联下拉框
 │   ├── toast/           # @qingwu-ui/toast —— Toast 通知
 │   ├── upload/          # @qingwu-ui/upload —— 图片上传 / 客户端压缩
 │   ├── button/          # @qingwu-ui/button —— 胶囊形按钮

@@ -21,6 +21,8 @@ export interface CascaderOptions<Multiple extends boolean = false> {
   disabled?: boolean;
   defaultOpen?: boolean;
   expandTrigger?: "click" | "hover";
+  /** 展开下一级的延迟（毫秒）。默认点击 100、悬停 220，设为 0 立即展开。 */
+  expandDelay?: number;
   loadData?: (path: CascaderOption[]) => Promise<CascaderOption[]>;
   maxTagCount?: number | "responsive";
   /** 全选时默认合并为父路径，SHOW_CHILD 展示每条子路径。 */

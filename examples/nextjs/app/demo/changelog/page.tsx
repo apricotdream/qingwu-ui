@@ -3,6 +3,21 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.1.0",
+    date: "2026-12-27",
+    tag: "cascader",
+    changes: [
+      {
+        type: "feat",
+        text: "级联下拉框新增 expandDelay。点击默认等待 100 毫秒，悬停默认等待 220 毫秒。设为 0 可立即展开。",
+      },
+      {
+        type: "improve",
+        text: "等待期间快速切换父项，只展开并加载最后一项。勾选和键盘展开仍即时生效。",
+      },
+    ],
+  },
+  {
     version: "1.5.0",
     date: "2026-12-27",
     tag: "ai-editor",

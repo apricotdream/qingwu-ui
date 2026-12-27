@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/cascader",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "青梧 UI 级联下拉框，支持异步加载、悬停或点击展开、父子联动多选及响应式标签",
   "type": "module",
   "license": "Apache-2.0",
@@ -20,6 +20,8 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
+    "README.md",
+    "CHANGELOG.md",
     "dist"
   ],
   "scripts": {

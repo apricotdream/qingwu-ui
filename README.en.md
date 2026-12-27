@@ -47,6 +47,7 @@ Full docs (install / props / AI providers / clipper extension) in [`packages/ai-
 | [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | Self-rendering calendar with lunar dates, solar terms, holidays, an almanac, and daily tasks | 1.4.1 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | Search box / command palette: typewriter placeholders, keyboard nav, categories | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | Dropdown select: accordion stagger animation, adaptive flip, viewport height clamping | 1.0.0 |
+| [`@qingwu-ui/cascader`](./packages/cascader/README.md) | Cascading dropdown with lazy loading, configurable expansion delay and multi-select | 1.1.0 |
 | [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast notifications: ARIA live region, promise chaining, queue management | 1.0.0 |
 | [`@qingwu-ui/upload`](./packages/upload/README.md) | Image upload: drag & drop / button trigger, client-side compression (original / WebP / AVIF) | 1.1.0 |
 | [`@qingwu-ui/button`](./packages/button/README.md) | Pill-shaped button: default / primary / amber / icon | 1.0.0 |
@@ -185,6 +186,7 @@ qingwu-ui/
 │   ├── calendar/ui/     # @qingwu-ui/calendar —— self-rendering calendar
 │   ├── search/          # @qingwu-ui/search —— search box / command palette
 │   ├── select/          # @qingwu-ui/select —— dropdown select
+│   ├── cascader/        # @qingwu-ui/cascader —— cascading dropdown
 │   ├── toast/           # @qingwu-ui/toast —— toast notifications
 │   ├── upload/          # @qingwu-ui/upload —— image upload / client-side compression
 │   ├── button/          # @qingwu-ui/button —— pill-shaped button

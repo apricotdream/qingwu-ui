@@ -210,7 +210,7 @@
     },
     "packages/cascader": {
       "name": "@qingwu-ui/cascader",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",

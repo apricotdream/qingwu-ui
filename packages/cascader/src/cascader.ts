@@ -36,7 +36,11 @@ export class Cascader<M extends boolean = false> {
   );
   private readonly panel = element("div", "panel");
   private readonly resize = new ResizeObserver(() => this.layout());
-  private hover?: ReturnType<typeof setTimeout>;
+  private pending?: {
+    item: Item;
+    trigger: "click" | "hover";
+    timer: ReturnType<typeof setTimeout>;
+  };
   private readonly controlled: boolean;
   private readonly multiple: boolean;
   private shown = false;
@@ -103,6 +107,7 @@ export class Cascader<M extends boolean = false> {
   }
 
   update(patch: Partial<Omit<CascaderOptions<M>, "multiple" | "defaultValue" | "defaultOpen">>) {
+    this.cancelExpand();
     this.config = { ...this.config, ...patch };
     if (patch.options || "loadData" in patch) {
       this.items = this.config.options.map((o) => new Item(o));
@@ -129,7 +134,7 @@ export class Cascader<M extends boolean = false> {
   close() {
     if (!this.shown) return;
     this.shown = false;
-    clearTimeout(this.hover);
+    this.cancelExpand();
     this.panel.hidePopover?.();
     this.panel.hidden = true;
     this.trigger.setAttribute("aria-expanded", "false");
@@ -162,6 +167,7 @@ export class Cascader<M extends boolean = false> {
   }
 
   private change(paths: CascaderPath[]) {
+    this.cancelExpand();
     if (!this.controlled) this.paths = paths;
     this.render();
     this.config.onChange?.(this.output(paths));
@@ -183,8 +189,21 @@ export class Cascader<M extends boolean = false> {
     this.change([...selected.values()]);
   }
 
+  private cancelExpand() {
+    clearTimeout(this.pending?.timer);
+    this.pending = undefined;
+  }
+
+  private scheduleExpand(item: Item, depth: number, trigger: "click" | "hover") {
+    if (trigger === "hover" && this.pending?.item === item) return;
+    this.cancelExpand();
+    const delay = this.config.expandDelay ?? (trigger === "hover" ? 220 : 100);
+    if (delay <= 0) return this.navigate(item, depth);
+    this.pending = { item, trigger, timer: setTimeout(() => this.navigate(item, depth), delay) };
+  }
+
   private async navigate(item: Item, depth: number) {
-    clearTimeout(this.hover);
+    this.cancelExpand();
     this.active = [...this.active.slice(0, depth), item];
     const load = this.config.loadData;
     if (!item.lazy || !load || item.status === "loading") {
@@ -208,7 +227,6 @@ export class Cascader<M extends boolean = false> {
   }
 
   private render() {
-    clearTimeout(this.hover);
     const { disabled, placeholder = "请选择", maxTagCount = "responsive" } = this.config;
     const labels = (path: CascaderPath) =>
       find(this.items, path)
@@ -315,6 +333,7 @@ export class Cascader<M extends boolean = false> {
     const columns = element("div", "columns");
     const crumbs = element("div", "crumbs");
     const back = (i: number) => {
+      this.cancelExpand();
       this.active.length = i;
       this.render();
     };
@@ -365,7 +384,7 @@ export class Cascader<M extends boolean = false> {
         const b = button(
           "option",
           label,
-          () => (item.branch ? this.navigate(item, i) : this.toggle(item)),
+          () => (item.branch ? this.scheduleExpand(item, i, "click") : this.toggle(item)),
           item.branch ? ICON_CHEVRON_RIGHT : !this.multiple && checked ? ICON_CHECK : undefined,
         );
         b.title = label;
@@ -373,13 +392,26 @@ export class Cascader<M extends boolean = false> {
         b.dataset.key = item.key;
         if (item.branch) {
           b.setAttribute("aria-expanded", String(current));
+          row.onkeydown = (e) => {
+            if (disabled) return;
+            const right = e.key === "ArrowRight";
+            if (!right && !(e.target === b && (e.key === "Enter" || e.key === " "))) return;
+            e.preventDefault();
+            void this.navigate(item, i);
+            if (right)
+              this.panel
+                .querySelector<HTMLElement>(".qcas-col:last-child .qcas-option:enabled")
+                ?.focus();
+          };
           if (!disabled && !current && this.config.expandTrigger === "hover") {
             b.onpointerenter = (e) => {
               if (e.pointerType !== "mouse") return;
-              clearTimeout(this.hover);
-              this.hover = setTimeout(() => this.navigate(item, i), 180);
+              this.scheduleExpand(item, i, "hover");
             };
-            b.onpointerleave = () => clearTimeout(this.hover);
+            b.onpointerleave = () => {
+              if (this.pending?.trigger === "hover" && this.pending.item === item)
+                this.cancelExpand();
+            };
           }
         } else b.setAttribute("aria-pressed", String(checked));
         row.append(b);
@@ -408,6 +440,7 @@ export class Cascader<M extends boolean = false> {
   }
 
   private keydown = (e: KeyboardEvent) => {
+    if (e.defaultPrevented) return;
     if (e.key === "Escape" && this.shown) {
       e.preventDefault();
       this.finish();
@@ -415,6 +448,7 @@ export class Cascader<M extends boolean = false> {
     }
     if (!["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"].includes(e.key)) return;
     e.preventDefault();
+    this.cancelExpand();
     this.open();
     const target = e.target as HTMLElement;
     const col = target.closest(".qcas-col");
@@ -429,15 +463,7 @@ export class Cascader<M extends boolean = false> {
       options(this.panel)
         .find((o) => o.dataset.key === parent.key)
         ?.focus();
-    } else if (e.key === "ArrowRight") {
-      const b = target
-        .closest(".qcas-row")
-        ?.querySelector<HTMLButtonElement>("button[aria-expanded]");
-      if (b) {
-        b.click();
-        options(this.panel.querySelector(".qcas-col:last-child"))[0]?.focus();
-      }
-    } else {
+    } else if (e.key !== "ArrowRight") {
       const list = options(col);
       const index = list.findIndex((o) => o.parentElement === target.parentElement);
       list[(index + (e.key === "ArrowDown" ? 1 : -1) + list.length) % list.length]?.focus();

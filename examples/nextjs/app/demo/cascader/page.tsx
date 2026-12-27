@@ -17,6 +17,19 @@ const fields: FieldDef[] = [
       { label: "悬停自动展开", value: "hover" },
     ],
   },
+  {
+    key: "expandDelay",
+    label: "联动延迟",
+    type: "select",
+    defaultValue: "auto",
+    options: [
+      { label: "默认（点击 100 / 悬停 220 毫秒）", value: "auto" },
+      { label: "立即展开", value: "0" },
+      { label: "100 毫秒", value: "100" },
+      { label: "220 毫秒", value: "220" },
+      { label: "350 毫秒", value: "350" },
+    ],
+  },
   { key: "multiple", label: "多选", type: "boolean", defaultValue: "true" },
   { key: "async", label: "异步加载", type: "boolean", defaultValue: "true" },
   {
@@ -57,6 +70,7 @@ function settings(v: Record<string, unknown>): CascaderOptions<boolean> {
     placeholder: "请选择配送区域",
     multiple: v.multiple === true,
     expandTrigger: v.expandTrigger === "hover" ? ("hover" as const) : ("click" as const),
+    expandDelay: v.expandDelay === "auto" ? undefined : Number(v.expandDelay),
     showCheckedStrategy:
       v.showCheckedStrategy === "SHOW_CHILD" ? Cascader.SHOW_CHILD : Cascader.SHOW_PARENT,
     maxTagCount: "responsive" as const,
