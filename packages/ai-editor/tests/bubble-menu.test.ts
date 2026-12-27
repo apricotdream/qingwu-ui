@@ -18,6 +18,40 @@ function mathNodes(editor: Editor): string[] {
 describe("气泡栏", () => {
   afterEach(() => vi.restoreAllMocks());
 
+  it("跨段高亮后在边界输入和回车不继承高亮，保留加粗", () => {
+    const editor = new Editor({
+      extensions: getEditorExtensions(),
+      content: "<p>甲</p><p><strong>乙</strong></p>",
+    });
+    editor.chain().setTextSelection({ from: 1, to: 5 }).setHighlight({ color: "yellow" }).run();
+    editor.commands.setTextSelection(5);
+    editor.view.dispatch(editor.state.tr.insertText("丙"));
+    expect(editor.isActive("bold")).toBe(true);
+    editor.commands.setTextSelection(2);
+    editor.commands.keyboardShortcut("Enter");
+    editor.view.dispatch(editor.state.tr.insertText("丁"));
+    const marks = editor.view.dom.querySelectorAll("mark");
+    expect(Array.from(marks, (mark) => mark.textContent)).toEqual(["甲", "乙"]);
+    expect(editor.state.doc.textContent).toBe("甲丁乙丙");
+    editor.destroy();
+  });
+
+  it("选中文字后插入带表头的 3 × 3 表格，保留原文，Tab 切换单元格", () => {
+    const editor = new Editor({ extensions: getEditorExtensions(), content: "<p>正文</p>" });
+    editor.commands.setTextSelection({ from: 1, to: 3 });
+    const insert = getBubbleMenuActions((key) => key).find((action) => action.key === "table")!;
+    insert.command(editor);
+    expect(editor.state.doc.firstChild?.textContent).toBe("正文");
+    expect(editor.view.dom.querySelectorAll("tr")).toHaveLength(3);
+    expect(editor.view.dom.querySelectorAll("th")).toHaveLength(3);
+    const first = editor.state.selection.from;
+    editor.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Tab", bubbles: true }));
+    expect(editor.state.selection.from).toBeGreaterThan(first);
+    insert.command(editor);
+    expect(editor.view.dom.querySelectorAll("table")).toHaveLength(1);
+    editor.destroy();
+  });
+
   it("复制控件复制选区纯文本", () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, "clipboard", {
@@ -84,4 +118,3 @@ describe("气泡栏", () => {
     editor.destroy();
   });
 });
-

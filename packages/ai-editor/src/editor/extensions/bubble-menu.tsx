@@ -15,6 +15,7 @@ import {
   TableIcon,
   UnderlineIcon,
 } from "../icons";
+import { insertDefaultTable } from "../utils/insert-table";
 
 /** 剥掉用户手输的 $...$ / $$...$$ 包裹，返回纯 LaTeX 源码；无包裹时原样返回 */
 export function unwrapDollars(text: string): string {
@@ -179,18 +180,7 @@ export function getBubbleMenuActions(t: (key: string) => string): BubbleMenuActi
       icon: <TableIcon />,
       more: true,
       isActive: (editor) => editor.isActive("table"),
-      command: (editor) => {
-        if (!editor.isEditable) return;
-        // 已在表格内则跳过，避免嵌套
-        if (editor.isActive("table")) return;
-        const { from, to, $to } = editor.state.selection;
-        const chain = editor.chain().focus();
-        if (from !== to) {
-          // 先折叠选区到末尾，保留选中文本，避免 insertTable 清除选中内容
-          chain.setTextSelection($to.end($to.depth));
-        }
-        chain.insertTable({ rows: 3, cols: 3, withHeaderRow: true }).scrollIntoView().run();
-      },
+      command: insertDefaultTable,
     },
 
     {

@@ -112,7 +112,8 @@ export function getEditorExtensions(config: EditorExtensionsConfig = {}): AnyExt
     Image.configure({ inline: false, allowBase64: true }),
     TaskList,
     TaskItem.configure({ nested: true }),
-    Highlight.configure({ multicolor: true }),
+    // 选区边界续写和回车分段都不继承高亮。
+    Highlight.extend({ inclusive: false, keepOnSplit: false }).configure({ multicolor: true }),
     TextStyle,
     Color,
     CharacterCount.configure(config.maxLength ? { limit: config.maxLength } : {}),

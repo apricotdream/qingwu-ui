@@ -69,7 +69,7 @@
     },
     "packages/ai-editor": {
       "name": "@qingwu-ui/ai-editor",
-      "version": "1.4.1",
+      "version": "1.5.0",
       "bin": {
         "qingwu-ai-editor": "dist/cli.mjs",
       },

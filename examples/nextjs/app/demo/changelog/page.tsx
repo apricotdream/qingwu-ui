@@ -3,6 +3,29 @@ import Link from "next/link";
 /* 版本数据：新版本在上 */
 const VERSIONS = [
   {
+    version: "1.5.0",
+    date: "2026-12-27",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "feat",
+        text: "从顶部工具栏或 / 菜单插入表格。点击单元格后，可增删行列、切换表头、合并或拆分单元格。",
+      },
+      {
+        type: "feat",
+        text: "在空行输入 1 至 6 个全角井号「＃」后按回车，可创建对应级别的标题。",
+      },
+      {
+        type: "fix",
+        text: "选区高亮不再延续到新输入的文字或下一段。普通段落中按 Tab 插入制表符，焦点留在编辑器内。",
+      },
+      {
+        type: "fix",
+        text: "修复切换全屏时图片预览被遮挡或意外关闭的问题。",
+      },
+    ],
+  },
+  {
     version: "1.4.1",
     date: "2026-12-13",
     tag: "ai-editor",

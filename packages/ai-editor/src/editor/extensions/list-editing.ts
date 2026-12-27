@@ -80,7 +80,21 @@ export const ListEditing = Extension.create<ListOptions, ListOptions>({
 
   addKeyboardShortcuts() {
     return {
-      Tab: () => indentList(this.editor, 1),
+      Tab: () => {
+        const { state, view, isEditable } = this.editor;
+        const { $from, empty } = state.selection;
+        // 普通正文保留焦点，嵌套在列表和表格里的段落交给各自的快捷键。
+        if (
+          isEditable &&
+          empty &&
+          $from.depth === 1 &&
+          $from.parent.type === state.schema.nodes.paragraph
+        ) {
+          view.dispatch(state.tr.insertText("\t").scrollIntoView());
+          return true;
+        }
+        return indentList(this.editor, 1);
+      },
       "Shift-Tab": () => indentList(this.editor, -1),
     };
   },

@@ -3733,7 +3733,8 @@
 /* ============================================================
    琛ㄦ牸宸ュ叿鏍?- 娴姩鍦ㄨ〃鏍间笂鏂?
    ============================================================ */
-.tbl-toolbar {
+.tbl-toolbar,
+.tbl-actions {
   display: flex;
   align-items: center;
   gap: 2px;
@@ -3742,6 +3743,19 @@
   border: 1px solid #e4e4e7;
   border-radius: var(--qw-radius-md);
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.1);
+}
+.tbl-actions {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 0;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  width: min(20rem, calc(100vw - 36px));
+  padding: 4px;
+}
+.tbl-actions.is-above {
+  top: auto;
+  bottom: calc(100% + 4px);
 }
 .tbl-btn {
   display: flex;
@@ -3758,7 +3772,25 @@
     background 0.12s,
     color 0.12s;
 }
-.tbl-btn:hover {
+.qingwu-editor .tbl-btn--edit,
+.tbl-actions .tbl-btn {
+  width: auto;
+  padding: 0 0.5rem;
+  font-size: 0.8125rem;
+  white-space: nowrap;
+}
+.tbl-actions .tbl-btn {
+  min-height: 2rem;
+  padding: 0 0.125rem;
+  white-space: normal;
+}
+.tbl-btn:disabled,
+.qingwu-editor .qed-tb-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+}
+.tbl-btn:where(:enabled):hover,
+.tbl-btn[aria-expanded="true"] {
   background: #e4e4e7;
   color: #18181b;
 }
@@ -3779,7 +3811,8 @@
   background: rgba(239, 68, 68, 0.12);
   color: #ef4444;
 }
-.dark .tbl-toolbar {
+.dark .tbl-toolbar,
+.dark .tbl-actions {
   background: #18181b;
   border-color: #3f3f46;
   box-shadow: 0 2px 12px rgba(0, 0, 0, 0.4);
@@ -3787,7 +3820,8 @@
 .dark .tbl-btn {
   color: #71717a;
 }
-.dark .tbl-btn:hover {
+.dark .tbl-btn:where(:enabled):hover,
+.dark .tbl-btn[aria-expanded="true"] {
   background: #27272a;
   color: #fafafa;
 }

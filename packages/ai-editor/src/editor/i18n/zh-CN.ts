@@ -19,6 +19,21 @@ export const zhCN = {
       lost: "附件已丢失",
     },
 
+    table: {
+      insert: "插入表格",
+      description: "3 × 3，含表头",
+      edit: "编辑表格",
+      addRowBefore: "上方插行",
+      addRowAfter: "下方插行",
+      deleteRow: "删除行",
+      addColumnBefore: "左侧插列",
+      addColumnAfter: "右侧插列",
+      deleteColumn: "删除列",
+      toggleHeaderRow: "切换表头",
+      mergeCells: "合并单元格",
+      splitCell: "拆分单元格",
+    },
+
     slash: {
       heading1: "一级标题",
       heading1Desc: "大号标题",

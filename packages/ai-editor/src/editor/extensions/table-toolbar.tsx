@@ -2,12 +2,25 @@ import type { Editor } from "@tiptap/core";
 import type { Node as PmNode } from "@tiptap/pm/model";
 import type { CSSProperties } from "react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { t } from "../i18n";
 import { isDeleteConfirmActive, setDeleteConfirmActive } from "../utils/delete-confirm";
 import { DeleteConfirmDialog } from "../utils/delete-confirm-dialog";
 
 interface TableToolbarProps {
   editor: Editor;
 }
+
+const tableActions = [
+  "addRowBefore",
+  "addRowAfter",
+  "deleteRow",
+  "addColumnBefore",
+  "addColumnAfter",
+  "deleteColumn",
+  "toggleHeaderRow",
+  "mergeCells",
+  "splitCell",
+] as const;
 
 function findTable(editor: Editor): { node: PmNode; pos: number } | null {
   const { $from } = editor.state.selection;
@@ -76,6 +89,7 @@ export function TableToolbar({ editor }: TableToolbarProps) {
   // pos only changes when entering/leaving a table (drives mount/unmount).
   const [pos, setPos] = useState<number | null>(null);
   const [copied, setCopied] = useState(false);
+  const [editing, setEditing] = useState(false);
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const barRef = useRef<HTMLDivElement>(null);
   const rafRef = useRef<number | null>(null);
@@ -90,10 +104,21 @@ export function TableToolbar({ editor }: TableToolbarProps) {
       if (el == null || pos == null) return;
       const dom = editor.view.nodeDOM(pos);
       if (!(dom instanceof HTMLElement)) return;
-      const r = dom.getBoundingClientRect();
-      const top = r.top > 40 ? r.top - 34 : Math.min(r.bottom + 4, window.innerHeight - 40);
+      const r = (dom.querySelector("table") ?? dom).getBoundingClientRect();
+      const height = el.offsetHeight;
+      const top =
+        r.top > height + 8
+          ? r.top - height - 4
+          : Math.min(r.bottom + 4, window.innerHeight - height - 8);
+      const menu = el.querySelector<HTMLElement>(".tbl-actions");
+      const width = Math.max(el.offsetWidth, menu?.offsetWidth ?? 0);
+      if (menu)
+        menu.classList.toggle(
+          "is-above",
+          top + height + menu.offsetHeight + 8 > window.innerHeight,
+        );
       el.style.top = `${top}px`;
-      el.style.left = `${Math.max(8, Math.min(r.left, window.innerWidth - 160))}px`;
+      el.style.left = `${Math.max(8, Math.min(r.left, document.documentElement.clientWidth - width - 10))}px`;
     });
   }, [editor, pos]);
 
@@ -129,7 +154,31 @@ export function TableToolbar({ editor }: TableToolbarProps) {
   // Reposition immediately after target table changes.
   useEffect(() => {
     reposition();
-  }, [pos, reposition]);
+  }, [editing, reposition]);
+
+  useEffect(() => {
+    if (!editing) return;
+    const close = () => setEditing(false);
+    const onPointerDown = (event: PointerEvent) => {
+      const target = event.target as Element;
+      if (!barRef.current?.contains(target) || !target.closest(".tbl-btn--edit, .tbl-actions"))
+        close();
+    };
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        close();
+        editor.commands.focus();
+      }
+    };
+    editor.on("selectionUpdate", close);
+    document.addEventListener("pointerdown", onPointerDown);
+    document.addEventListener("keydown", onKeyDown);
+    return () => {
+      editor.off("selectionUpdate", close);
+      document.removeEventListener("pointerdown", onPointerDown);
+      document.removeEventListener("keydown", onKeyDown);
+    };
+  }, [editor, editing]);
 
   const buildTableNode = (rows: string[][]): PmNode | null => {
     const { schema } = editor.state;
@@ -226,6 +275,34 @@ export function TableToolbar({ editor }: TableToolbarProps) {
 
   return (
     <div ref={barRef} style={style} className="tbl-toolbar" contentEditable={false}>
+      <button
+        type="button"
+        className="tbl-btn tbl-btn--edit"
+        aria-expanded={editing}
+        onMouseDown={(event) => event.preventDefault()}
+        onClick={() => setEditing(!editing)}
+      >
+        {t("editor.table.edit")}
+      </button>
+      {editing && (
+        <div className="tbl-actions">
+          {tableActions.map((action) => (
+            <button
+              key={action}
+              type="button"
+              className="tbl-btn"
+              disabled={!editor.can()[action]()}
+              onMouseDown={(event) => event.preventDefault()}
+              onClick={() => {
+                editor.chain().focus()[action]().run();
+                setEditing(false);
+              }}
+            >
+              {t(`editor.table.${action}`)}
+            </button>
+          ))}
+        </div>
+      )}
       <button type="button" className="tbl-btn" onClick={copyTable} title="复制">
         {copied ? (
           <svg

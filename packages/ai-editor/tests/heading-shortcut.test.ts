@@ -10,6 +10,26 @@ function createEditor(content: string) {
 
 afterEach(() => editor?.destroy());
 
+describe("井号回车创建标题", () => {
+  it.each([
+    ["#", 1],
+    ["######", 6],
+    ["＃", 1],
+    ["＃＃＃", 3],
+    ["＃＃＃＃＃＃", 6],
+  ])("%s 回车后可输入 H%s 标题", (marker, level) => {
+    const instance = createEditor(`<p>${marker}</p>`);
+    instance.commands.setTextSelection(marker.length + 1);
+    expect(instance.state.selection.$from.parent.textContent).toBe(marker);
+    instance.view.dom.dispatchEvent(new KeyboardEvent("keydown", { key: "Enter", bubbles: true }));
+    instance.commands.insertContent("标题内容");
+
+    expect(instance.state.doc.firstChild?.type.name).toBe("heading");
+    expect(instance.state.doc.firstChild?.attrs.level).toBe(level);
+    expect(instance.state.doc.firstChild?.textContent).toBe("标题内容");
+  });
+});
+
 describe("Ctrl+Enter 取消标题样式", () => {
   it.each([1, 2, 3, 4, 5, 6])("将 H%s 转为正文，保留文字和光标位置", (level) => {
     const instance = createEditor(`<h${level}>标题内容</h${level}><p>后续正文</p>`);

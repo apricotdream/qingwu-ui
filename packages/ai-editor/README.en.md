@@ -11,13 +11,21 @@
 - **Markdown paste** - Obsidian-style `[[link]]` and `![[image]]` syntax
 - **Multiple storage backends** - local / Alibaba Cloud OSS / Tencent Cloud COS / S3-compatible storage, with persisted config
 - **Bilingual (ZH/EN)** - switchable at runtime, no reload
-- **Slash commands** - `/` to insert headings, lists, images, video, etc.
+- **Slash commands** - `/` to insert headings, lists, tables, images, video, etc.
 - **Code highlighting** - 30+ languages via lowlight; Mermaid diagrams with the QingWu brand theme and click-to-zoom
 - **Math formulas** - inline `$...$` / block `$$...$$` (multi-line input supported) rendered with [KaTeX](https://katex.org/); click to edit with live preview, TeX source preserved in Markdown import/export
 - **Video playback** - [xgplayer](https://h5player.bytedance.com/)
 - **File preview** - based on @file-viewer/react-full, supports Office / PDF / CAD / archives and 206+ formats
 - **Export** - HTML / Markdown / JSON / plain text / PDF
 - **Editable** - readonly mode for pure display scenarios
+
+## Editing shortcuts
+
+- **Tables** — Choose **Insert table** in the toolbar or type `/table` and press Enter to insert a 3 × 3 table with a header row. Click a cell and choose **Edit table** to add or remove rows and columns or toggle the header. Drag across adjacent cells to merge them. Select a merged cell to split it.
+- **Highlighting** — Select text and choose **More → Highlight**. After you pick a color, the caret moves to the end of the selection. New text and paragraphs do not inherit the highlight, even after a multi-paragraph selection.
+- **Tab** — Insert a tab in a regular paragraph without leaving the editor. In lists, Tab indents and Shift+Tab outdents. In tables, they move to the next or previous cell.
+- **Headings** — Type one to six `#` or full-width `＃` characters on an empty line and press Enter to create a heading. Ctrl+Enter converts the heading to a paragraph.
+- **Images** — Click an image to preview it. Use the full-screen button in the upper right to enlarge it. Exiting full screen keeps the preview open. Press Esc to close it.
 
 ## Install
 

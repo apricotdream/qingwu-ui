@@ -1,4 +1,4 @@
-import { Extension } from "@tiptap/core";
+import { Extension, textblockTypeInputRule } from "@tiptap/core";
 import type { AttachmentLimits } from "../attachment-limits";
 
 /** UI 回调注册中心：用 Extension.addStorage 替代 window.__qingwu_* 全局变量，
@@ -20,6 +20,18 @@ export const QingwuUI = Extension.create({
   name: "qingwuUI",
   // 优先处理标题退出，避免 Ctrl+Enter 被默认的硬换行快捷键接管。
   priority: 1000,
+
+  addInputRules() {
+    const heading = this.editor.schema.nodes.heading;
+    if (!heading) return [];
+    return [
+      textblockTypeInputRule({
+        find: /^(＃{1,6})\n$/,
+        type: heading,
+        getAttributes: (match) => ({ level: match[1].length }),
+      }),
+    ];
+  },
 
   addKeyboardShortcuts() {
     return {

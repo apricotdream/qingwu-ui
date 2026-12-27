@@ -13,12 +13,14 @@ import {
   validateAttachmentFile,
 } from "../attachment-limits";
 import { insertMedia } from "../utils/insert-media";
+import { insertDefaultTable } from "../utils/insert-table";
 import { uploadPlaceholder } from "./image-upload";
 
 export interface SlashCommandItem {
   title: string;
   description?: string;
   icon?: string;
+  isAvailable?: (editor: Editor) => boolean;
   command: (props: { editor: Editor }) => void;
 }
 
@@ -57,8 +59,8 @@ export function createSlashCommandExtension(getItems: () => SlashCommandItem[]) 
           props.command({ editor });
         },
 
-        items: ({ query }) => {
-          const items = getItems();
+        items: ({ query, editor }) => {
+          const items = getItems().filter((item) => item.isAvailable?.(editor) ?? true);
           if (!query) return items;
           const q = query.toLowerCase();
           return items.filter((item) => {
@@ -442,6 +444,13 @@ export function getDefaultSlashCommands(
       description: t("editor.slash.heading6Desc"),
       icon: "H6",
       command: ({ editor }) => editor.chain().focus().toggleHeading({ level: 6 }).run(),
+    },
+    {
+      title: t("editor.table.insert"),
+      description: t("editor.table.description"),
+      icon: "▦",
+      isAvailable: (editor) => !editor.isActive("table"),
+      command: ({ editor }) => insertDefaultTable(editor),
     },
     {
       title: t("editor.slash.bulletList"),

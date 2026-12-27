@@ -19,6 +19,21 @@ export const enUS = {
       lost: "Attachment lost",
     },
 
+    table: {
+      insert: "Insert table",
+      description: "3 × 3 with a header row",
+      edit: "Edit table",
+      addRowBefore: "Row above",
+      addRowAfter: "Row below",
+      deleteRow: "Delete row",
+      addColumnBefore: "Column left",
+      addColumnAfter: "Column right",
+      deleteColumn: "Delete column",
+      toggleHeaderRow: "Toggle header",
+      mergeCells: "Merge cells",
+      splitCell: "Split cell",
+    },
+
     slash: {
       heading1: "Heading 1",
       heading1Desc: "Large heading",

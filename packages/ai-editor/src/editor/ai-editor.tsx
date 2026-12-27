@@ -1,7 +1,8 @@
 import type { Editor } from "@tiptap/core";
 
 import { type Fragment, DOMParser as PmDOMParser, Slice } from "@tiptap/pm/model";
-import { EditorContent, useEditor } from "@tiptap/react";
+import { CellSelection } from "@tiptap/pm/tables";
+import { EditorContent, useEditor, useEditorState } from "@tiptap/react";
 import { BubbleMenu } from "@tiptap/react/menus";
 import {
   type FC,
@@ -31,8 +32,9 @@ import {
 import { TableToolbar } from "./extensions/table-toolbar";
 import { getTextNoteSelection, TEXT_NOTE } from "./extensions/text-note";
 import { t } from "./i18n";
-import { MoreIcon, SparklesIcon } from "./icons";
+import { MoreIcon, SparklesIcon, TableIcon } from "./icons";
 import { insertMedia } from "./utils/insert-media";
+import { insertDefaultTable } from "./utils/insert-table";
 import { sanitizeHtml } from "./utils/sanitize";
 import { bindTextNotePreviews } from "./utils/text-note-preview";
 
@@ -772,10 +774,13 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
     if (subPanel === "none") subPanelAnchorRef.current = null;
   }, [subPanel]);
 
+  const inTable = useEditorState({ editor, selector: ({ editor }) => editor?.isActive("table") });
   const bubbleActions = getBubbleMenuActions((key) => t(key));
   // 主行紧凑展示高频键（排版组 + AI + ⋯），低频键（高亮/链接/表格/复制/搜索）折叠进「⋯」下拉
   const mainActions = bubbleActions.filter((action) => !action.more);
-  const moreActions = bubbleActions.filter((action) => action.more);
+  const moreActions = bubbleActions.filter(
+    (action) => action.more && !(inTable && action.key === "table"),
+  );
   // 「行内公式」仅在选中数字/公式样式文本时出现，避免普通中文选词被噪声按钮干扰
   const formatActions = mainActions.filter(
     (action) => action.key !== "ai" && (action.key !== "mathInline" || selectionLooksLikeMath),
@@ -1169,6 +1174,20 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
                 </button>
               )}
 
+              {!isReadonly && (
+                <button
+                  type="button"
+                  className="qed-tb-btn"
+                  title={t("editor.table.insert")}
+                  aria-label={t("editor.table.insert")}
+                  disabled={!!inTable}
+                  onMouseDown={(event) => event.preventDefault()}
+                  onClick={() => insertDefaultTable(editor)}
+                >
+                  <TableIcon />
+                </button>
+              )}
+
               {/* AI 编写按钮 — 唤起写作助手面板，锚定按钮自身就近弹出；
                   作用范围由 AISelector 决定：有选区→选区，无选区→全文 */}
               {!isReadonly && (
@@ -1287,7 +1306,7 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
                 return false;
               }
               // 仅选中文字时才显示，光标在空白处不显示
-              if (state.selection.empty) return false;
+              if (state.selection.empty || state.selection instanceof CellSelection) return false;
               return true;
             }}
             options={{
@@ -1431,7 +1450,16 @@ export const QingWuAIEditor: FC<QingWuAIEditorProps> = ({
                         title={c.name}
                         aria-label={c.name}
                         onClick={() => {
-                          editor.chain().focus().setHighlight({ color: c.color }).run();
+                          const { empty, to } = editor.state.selection;
+                          if (!empty) {
+                            editor
+                              .chain()
+                              .focus()
+                              .setHighlight({ color: c.color })
+                              .setTextSelection(to)
+                              .unsetHighlight()
+                              .run();
+                          }
                           setSubPanel("none");
                         }}
                       />

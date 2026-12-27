@@ -1,9 +1,17 @@
 import { NodeViewWrapper } from "@tiptap/react";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { removeStoredResource } from "../storage/remove-resource";
 import { signPreviewUrlHeaders } from "../storage/signed-fetch";
 import { isDeleteConfirmActive, setDeleteConfirmActive } from "../utils/delete-confirm";
 import { DeleteConfirmDialog } from "../utils/delete-confirm-dialog";
+
+function getFullscreenElement() {
+  return (
+    document.fullscreenElement ??
+    (document as Document & { webkitFullscreenElement?: Element }).webkitFullscreenElement
+  );
+}
 
 function isLocalPath(src: string): boolean {
   // 匹配 ./ ../ C:\ file:// 以及裸相对路径（无协议、非 / 开头、非 data:/blob:）
@@ -15,7 +23,7 @@ function isLocalPath(src: string): boolean {
 }
 
 export function ImageView({ node, deleteNode, editor }: any) {
-  const [zoomed, setZoomed] = useState(false);
+  const [lightboxContainer, setLightboxContainer] = useState<Element | null>(null);
   const [imgError, setImgError] = useState(false);
   const [nativeFs, setNativeFs] = useState(false);
   const nativeFsExitingRef = useRef(false);
@@ -42,11 +50,11 @@ export function ImageView({ node, deleteNode, editor }: any) {
   const openWebFS = useCallback(() => {
     if (imgError) return;
     savedScrollYRef.current = window.scrollY;
-    setZoomed(true);
+    setLightboxContainer(getFullscreenElement() ?? document.body);
   }, [imgError]);
 
   const closeZoom = useCallback(() => {
-    setZoomed(false);
+    setLightboxContainer(null);
     requestAnimationFrame(() => window.scrollTo(0, savedScrollYRef.current));
   }, []);
 
@@ -129,23 +137,26 @@ export function ImageView({ node, deleteNode, editor }: any) {
 
   // ESC 关闭灯箱
   useEffect(() => {
-    if (!zoomed) return;
+    if (!lightboxContainer) return;
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
-        if (document.fullscreenElement || nativeFsExitingRef.current) return;
-        setZoomed(false);
+        if (getFullscreenElement() || nativeFsExitingRef.current) return;
+        setLightboxContainer(null);
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [zoomed]);
+  }, [lightboxContainer]);
 
   // 监听原生全屏状态变化，用于显示/隐藏关闭按钮
   useEffect(() => {
     const onFS = () => {
-      const fs = !!document.fullscreenElement;
-      setNativeFs(fs);
-      if (!fs) {
+      const fullscreenElement = getFullscreenElement();
+      setNativeFs(!!fullscreenElement);
+      // 灯箱图片本身进入全屏时保留原挂载点，避免卸载全屏图片。
+      if (fullscreenElement && fullscreenElement === lightboxImgRef.current) return;
+      setLightboxContainer((container) => container && (fullscreenElement ?? document.body));
+      if (!fullscreenElement) {
         nativeFsExitingRef.current = true;
         requestAnimationFrame(() => window.scrollTo(0, savedScrollYRef.current));
         window.setTimeout(() => {
@@ -154,7 +165,11 @@ export function ImageView({ node, deleteNode, editor }: any) {
       }
     };
     document.addEventListener("fullscreenchange", onFS);
-    return () => document.removeEventListener("fullscreenchange", onFS);
+    document.addEventListener("webkitfullscreenchange", onFS);
+    return () => {
+      document.removeEventListener("fullscreenchange", onFS);
+      document.removeEventListener("webkitfullscreenchange", onFS);
+    };
   }, []);
 
   const showPlaceholder = imgError || isLocalPath(src);
@@ -316,84 +331,91 @@ export function ImageView({ node, deleteNode, editor }: any) {
       )}
 
       {/* 灯箱 = 网页全屏 */}
-      {zoomed && !showPlaceholder && (
-        <div className="image-lightbox" onClick={closeZoom}>
-          {/* 灯箱控件栏 */}
-          <div className="image-lightbox-bar">
-            <button
-              type="button"
-              className="image-lightbox-bar-btn"
-              onClick={lightboxNativeFS}
-              title="全屏"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+      {lightboxContainer &&
+        !showPlaceholder &&
+        createPortal(
+          <div className="image-lightbox" onClick={closeZoom}>
+            {/* 灯箱控件栏 */}
+            <div className="image-lightbox-bar">
+              <button
+                type="button"
+                className="image-lightbox-bar-btn"
+                onClick={(event) => {
+                  event.stopPropagation();
+                  lightboxNativeFS();
+                }}
+                title="全屏"
               >
-                <path
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
-                />
-              </svg>
-            </button>
-            <button
-              type="button"
-              className="image-lightbox-bar-btn"
-              onClick={closeZoom}
-              title="关闭"
-            >
-              <svg
-                width="18"
-                height="18"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="2"
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"
+                  />
+                </svg>
+              </button>
+              <button
+                type="button"
+                className="image-lightbox-bar-btn"
+                onClick={closeZoom}
+                title="关闭"
               >
-                <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
-              </svg>
-            </button>
-          </div>
-          <img
-            ref={lightboxImgRef}
-            src={resolvedSrc}
-            alt={alt}
-            className="image-lightbox-img"
-            onClick={(e) => e.stopPropagation()}
-            onError={() => {
-              // 同主图 fallback 逻辑，但作用于灯箱 img
-              if (lightboxFallbackTriedRef.current) return;
-              lightboxFallbackTriedRef.current = true;
-              // 复用主图已下载的 blob URL，避免重复 fetch 同一资源
-              if (mainBlobUrlRef.current && lightboxImgRef.current) {
-                lightboxImgRef.current.src = mainBlobUrlRef.current;
-                return;
-              }
-              (async () => {
-                try {
-                  const headers = await signPreviewUrlHeaders(src);
-                  const init = headers ? { headers } : {};
-                  const resp = await fetch(src, init);
-                  if (resp.ok) {
-                    const blob = await resp.blob();
-                    const blobUrl = URL.createObjectURL(blob);
-                    if (lightboxBlobUrlRef.current) URL.revokeObjectURL(lightboxBlobUrlRef.current);
-                    lightboxBlobUrlRef.current = blobUrl;
-                    if (lightboxImgRef.current) lightboxImgRef.current.src = blobUrl;
-                  }
-                } catch {
-                  /* ignore */
+                <svg
+                  width="18"
+                  height="18"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                >
+                  <path strokeLinecap="round" strokeLinejoin="round" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+            <img
+              ref={lightboxImgRef}
+              src={resolvedSrc}
+              alt={alt}
+              className="image-lightbox-img"
+              onClick={(e) => e.stopPropagation()}
+              onError={() => {
+                // 同主图 fallback 逻辑，但作用于灯箱 img
+                if (lightboxFallbackTriedRef.current) return;
+                lightboxFallbackTriedRef.current = true;
+                // 复用主图已下载的 blob URL，避免重复 fetch 同一资源
+                if (mainBlobUrlRef.current && lightboxImgRef.current) {
+                  lightboxImgRef.current.src = mainBlobUrlRef.current;
+                  return;
                 }
-              })();
-            }}
-          />
-        </div>
-      )}
+                (async () => {
+                  try {
+                    const headers = await signPreviewUrlHeaders(src);
+                    const init = headers ? { headers } : {};
+                    const resp = await fetch(src, init);
+                    if (resp.ok) {
+                      const blob = await resp.blob();
+                      const blobUrl = URL.createObjectURL(blob);
+                      if (lightboxBlobUrlRef.current)
+                        URL.revokeObjectURL(lightboxBlobUrlRef.current);
+                      lightboxBlobUrlRef.current = blobUrl;
+                      if (lightboxImgRef.current) lightboxImgRef.current.src = blobUrl;
+                    }
+                  } catch {
+                    /* ignore */
+                  }
+                })();
+              }}
+            />
+          </div>,
+          lightboxContainer,
+        )}
       <DeleteConfirmDialog
         open={showDeleteConfirm}
         title="确认删除图片"

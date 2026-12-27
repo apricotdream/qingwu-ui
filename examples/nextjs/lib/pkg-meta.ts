@@ -67,7 +67,7 @@ export const PKG = {
   tagInput: define("@qingwu-ui/tag-input", "1.0.0"),
   avatar: define("@qingwu-ui/avatar", "1.0.0"),
   scrollFab: define("@qingwu-ui/scroll-fab", "1.0.0"),
-  aiEditor: define("@qingwu-ui/ai-editor", "1.4.1", {
+  aiEditor: define("@qingwu-ui/ai-editor", "1.5.0", {
     css: "./styles",
     entry: "dist/index.js",
   }),

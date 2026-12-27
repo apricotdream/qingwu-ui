@@ -21,6 +21,17 @@ function position(text: string) {
 
 afterEach(() => editor?.destroy());
 
+it("普通段落 Tab 插入制表符并阻止焦点跳走，回车仍然分段", () => {
+  editor = new Editor({ extensions: getEditorExtensions(), content: "<p>正文</p>" });
+  editor.commands.setTextSelection(3);
+  const event = new KeyboardEvent("keydown", { key: "Tab", bubbles: true, cancelable: true });
+  editor.view.dom.dispatchEvent(event);
+  expect(event.defaultPrevented).toBe(true);
+  editor.commands.keyboardShortcut("Enter");
+  expect(editor.state.doc.firstChild?.textContent).toBe("正文\t");
+  expect(editor.state.doc.childCount).toBe(2);
+});
+
 describe("列表 Tab 缩进", () => {
   it.each(["ol", "ul"])("%s 选中首项时拦截 Tab，反向缩进恢复原选区", (tag) => {
     setup(tag);
