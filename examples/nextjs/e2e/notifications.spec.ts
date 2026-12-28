@@ -31,6 +31,25 @@ test.describe("Notifications 通知铃铛演示页", () => {
     await expect(page.locator(".qntf-panel:visible")).toHaveCount(0);
   });
 
+  test("全部已读保留列表，推送后只有新消息未读", async ({ page }) => {
+    await page.goto("/demo/notifications");
+    const ctrl = card(page, "Notifications 通知铃铛");
+    const trigger = ctrl.locator(".qntf-trigger");
+    await trigger.click();
+    const panel = page.locator(".qntf-panel:visible");
+    await expect(panel.locator(".qntf-count")).toHaveText("2 条未读");
+    await panel.getByText("全部已读", { exact: true }).click();
+    await expect(panel.locator(".qntf-item")).toHaveCount(5);
+    await expect(panel.locator(".is-unread")).toHaveCount(0);
+    await expect(panel.locator(".qntf-read-all")).toBeDisabled();
+    await expect(ctrl.locator(".qntf-badge.is-visible")).toHaveCount(0);
+    await trigger.click();
+    await ctrl.getByRole("button", { name: "推送消息" }).click();
+    await trigger.click();
+    await expect(panel.locator(".is-unread")).toHaveCount(1);
+    await expect(panel.locator(".is-unread")).toContainText("系统消息 #6");
+  });
+
   test("空态：展开显示 emptyText 占位", async ({ page }) => {
     await page.goto("/demo/notifications");
     const empty = card(page, "空态");

@@ -93,6 +93,33 @@ describe("Notifications", () => {
       expect.objectContaining({ id: 2, title: "第二条消息" }),
     );
     expect(bell.expanded).toBe(false);
+    bell.open();
+    expect(qsItems()[1]!.classList.contains("is-unread")).toBe(false);
+    expect(root.querySelector(".qntf-badge.is-visible")).toBeNull();
+    bell.destroy();
+  });
+
+  test("全部已读保留消息和展开状态，且不修改传入的数据", () => {
+    const onMarkAllRead = vi.fn();
+    const bell = new Notifications(root, { items: BASE, onMarkAllRead, defaultOpen: true });
+    const button = qsPanel()!.querySelector<HTMLButtonElement>(".qntf-read-all")!;
+    expect(qsPanel()!.textContent).toContain("1 条未读");
+    button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true }));
+    button.click();
+    expect(bell.expanded).toBe(true);
+    expect(qsItems()).toHaveLength(BASE.length);
+    expect(qsPanel()!.querySelector(".is-unread")).toBeNull();
+    expect(root.querySelector(".qntf-badge.is-visible")).toBeNull();
+    expect(button.disabled).toBe(true);
+    expect(BASE[1]!.unread).toBe(true);
+    bell.markAllRead();
+    expect(onMarkAllRead).toHaveBeenCalledTimes(1);
+    bell.close();
+    expect(root.querySelector(".is-ringing")).toBeNull();
+    bell.update({ items: BASE });
+    expect(button.disabled).toBe(false);
+    expect(root.querySelector(".is-ringing")).toBeTruthy();
+    bell.destroy();
   });
 
   test("glyph 超长自动规整，完整值挂 title", () => {

@@ -4,6 +4,21 @@ import Link from "next/link";
 const VERSIONS = [
   {
     version: "1.1.0",
+    date: "2026-12-28",
+    tag: "notifications",
+    changes: [
+      {
+        type: "feat",
+        text: "通知铃铛新增未读数和「全部已读」。清除未读标记后，消息保留在列表中，面板保持展开。",
+      },
+      {
+        type: "improve",
+        text: "未读消息以浅红底和红点标识。点击单条消息即可标为已读，铃铛红点和未读数同步更新。",
+      },
+    ],
+  },
+  {
+    version: "1.1.0",
     date: "2026-12-27",
     tag: "cascader",
     changes: [

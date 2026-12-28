@@ -1,7 +1,7 @@
 {
   "name": "@qingwu-ui/notifications",
-  "version": "1.0.0",
-  "description": "青梧 UI 通知铃铛 —— 铃铛触发、未读红点徽标、手风琴错落下拉面板、零依赖",
+  "version": "1.1.0",
+  "description": "青梧 UI 通知铃铛，支持未读高亮、单条已读、全部已读和键盘导航",
   "type": "module",
   "license": "Apache-2.0",
   "sideEffects": [
@@ -20,6 +20,8 @@
   "module": "./dist/index.mjs",
   "types": "./dist/index.d.mts",
   "files": [
+    "README.md",
+    "CHANGELOG.md",
     "dist"
   ],
   "scripts": {

@@ -54,7 +54,7 @@ import "@qingwu-ui/ai-editor/styles";
 | [`@qingwu-ui/upload`](./packages/upload/README.md) | 图片上传：拖拽 / 按钮触发、客户端压缩（原图 / WebP / AVIF） | 1.1.0 |
 | [`@qingwu-ui/button`](./packages/button/README.md) | 胶囊形按钮：default / primary / amber / icon | 1.0.0 |
 | [`@qingwu-ui/tag-input`](./packages/tag-input/README.md) | 标签快捷插入：快捷栏 + 受控 / 非受控双模式 | 1.0.0 |
-| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | 通知铃铛：未读红点、手风琴错峰面板、未读响铃摆动 | 1.0.0 |
+| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | 通知铃铛，支持浅红底未读提示、单条已读和全部已读 | 1.1.0 |
 | [`@qingwu-ui/action-menu`](./packages/action-menu/README.md) | 径向快捷操作菜单：扇形展开、FAB / 自定义触发 | 1.0.0 |
 | [`@qingwu-ui/skeleton`](./packages/skeleton/README.md) | 运行时测量自动骨架屏，可快照静态 HTML（SSR） | 1.0.0 |
 | [`@qingwu-ui/text-layout`](./packages/text-layout/README.md) | 文本排版引擎：Canvas 测量、虚拟滚动高度、多行截断 | 1.0.0 |

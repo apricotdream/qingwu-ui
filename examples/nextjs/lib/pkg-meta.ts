@@ -56,7 +56,7 @@ export const PKG = {
   calendar: define("@qingwu-ui/calendar", "1.4.1", { entry: "dist/browser.mjs" }),
   search: define("@qingwu-ui/search", "1.0.1"),
   actionMenu: define("@qingwu-ui/action-menu", "1.0.0"),
-  notifications: define("@qingwu-ui/notifications", "1.0.0"),
+  notifications: define("@qingwu-ui/notifications", "1.1.0"),
   carousel: define("@qingwu-ui/carousel", "1.0.1"),
   confirm: define("@qingwu-ui/confirm", "1.0.0"),
   flowchart: define("@qingwu-ui/flowchart", "0.1.0-beta.0"),

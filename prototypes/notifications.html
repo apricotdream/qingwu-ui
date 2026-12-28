@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>消息通知 · 青梧 UI 原型</title>
+  <link rel="icon" href="../examples/nextjs/public/favicon.svg">
+  <link rel="stylesheet" href="../packages/tokens/src/tokens.css">
+  <link rel="stylesheet" href="../packages/notifications/src/style.css">
+  <link rel="stylesheet" href="../packages/button/src/style.css">
+  <style>
+    :root { --card: #fff; --teal: #167063; --vermilion: #d43c32; --line: #dee6e2; }
+    body {
+      margin: 0;
+      background: radial-gradient(#dce5e0 .8px, transparent 1px) 0 0 / 20px 20px #f4f7f5;
+      font: 14px/1.5 var(--qntf-font-ui);
+      color: var(--qntf-ink);
+    }
+    button { font: inherit; cursor: pointer; }
+    button:focus-visible { outline: 2px solid var(--teal); outline-offset: -2px; }
+    svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+    main { width: min(410px, 100% - 24px); margin: max(16px, (100svh - 540px) / 2) auto; }
+    header, .heading { display: flex; align-items: center; gap: 9px; }
+    header { margin-bottom: 12px; }
+    header strong { font-size: 16px; }
+    .qw-btn { margin-left: auto; gap: 6px; font-size: 13px; padding: 7px 10px; background: transparent; }
+    .qw-btn:hover { background: var(--qntf-hover); box-shadow: none; transform: none; }
+    .qw-btn svg { width: 16px; height: 16px; }
+    #reset { color: var(--qntf-ink-2); font-weight: 400; }
+    .qntf .qntf-trigger { background: white; border: 1px solid var(--line); color: var(--teal); box-shadow: 0 2px 5px #18352f0a; }
+    .qntf-trigger:hover { border-color: var(--teal); }
+    .qntf-panel { position: static; max-width: none; box-shadow: 0 16px 44px -18px #203c3438, 0 2px 6px #203c3408; }
+    .heading { padding: 14px 10px 14px 20px; border-bottom: 1px solid var(--line); }
+    h1 { font-size: 18px; font-weight: 600; }
+    #count { font-size: 12px; font-weight: 600; padding: 2px 8px; border-radius: 6px; color: #b73028; background: var(--qntf-unread-bg); }
+    #count:empty { display: none; }
+    #read-all { color: var(--teal); }
+    #read-all:disabled { opacity: 1; color: #637572; }
+    .qntf-list { padding: 10px; max-height: none; }
+    .qntf-item { width: 100%; border: 0; background: white; text-align: left; gap: 12px; padding: 14px 12px; }
+    .qntf-item + .qntf-item { margin-top: 5px; }
+    .qntf-item-glyph { width: 36px; height: 36px; background: #edf3f1; color: #54726c; border-radius: 50%; }
+    .qntf-item-title { display: flex; gap: 8px; align-items: center; font-size: 14px; }
+    .qntf-item-sub { font-size: 13px; color: #5e6d6b; margin-top: 4px; }
+    .qntf-item-dot { width: 7px; height: 7px; }
+    .qntf-item-title time { margin-left: auto; font-size: 12px; color: #667472; font-weight: 400; white-space: nowrap; }
+    .is-unread .qntf-item-title { font-weight: 600; color: #472a27; }
+    .is-unread .qntf-item-glyph { color: #b73328; background: #fff8f7; }
+    .is-unread time, .is-unread .qntf-item-sub { color: #785551; }
+    @media (max-width: 370px) {
+      .qntf-item { padding-inline: 8px; gap: 8px; }
+      .qntf-item-glyph { width: 30px; height: 30px; }
+      .heading { padding-inline: 12px 4px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../examples/nextjs/public/favicon.svg" width="30" height="30" alt="">
+      <strong>青梧 UI</strong>
+      <button class="qw-btn" id="reset">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 4v6h6M4 15a9 9 0 1 0 2-9L2 10"/></svg>
+        重置演示
+      </button>
+      <div class="qntf is-open">
+        <button class="qntf-trigger" aria-label="消息通知" aria-expanded="true" aria-controls="panel">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+          <span class="qntf-badge"></span>
+        </button>
+      </div>
+    </header>
+    <section id="panel" class="qntf-panel is-open" aria-labelledby="title">
+      <div class="heading">
+        <h1 id="title">消息通知</h1>
+        <span id="count" aria-live="polite"></span>
+        <button class="qw-btn" id="read-all">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m1 12 5 5L17 6M10 15l2 2L23 6"/></svg>
+          <span>全部已读</span>
+        </button>
+      </div>
+      <div class="qntf-list"></div>
+    </section>
+  </main>
+  <script>
+    const messages = [
+      ["林夏在评论中提到了你", "导航栏间距已调整，请再看一下。", "刚刚", "M21 11.5a9 9 0 0 1-13 8L3 21l1.5-5A9 9 0 1 1 21 11.5ZM8 10h8M8 14h5"],
+      ["设计评审即将开始", "今天 14:30 · 会议室 A", "5 分钟前", "M3 5h18v16H3zM8 3v4m8-4v4M3 10h18M8 15h2"],
+      ["陈屿邀请你加入项目", "青梧 UI · 组件库改版", "28 分钟前", "M14 8a4 4 0 1 1-8 0 4 4 0 0 1 8 0ZM2 21v-2a4 4 0 0 1 4-4h8a4 4 0 0 1 4 4v2M20 8v6m-3-3h6"],
+      ["文档已更新", "许宁更新了《按钮组件使用规范》", "昨天", "M14 2H5v20h14V7zM14 2v6h5M9 12h6M9 16h4"],
+      ["发布成功", "组件库预览站已部署完成", "周一", "M22 12a10 10 0 1 1-20 0 10 10 0 0 1 20 0ZM7 12l3 3 7-7"],
+    ];
+    const panel = document.querySelector("#panel");
+    const trigger = document.querySelector(".qntf-trigger");
+    const readAll = document.querySelector("#read-all");
+    const list = document.querySelector(".qntf-list");
+    const rows = messages.map(([title, sub, time, path]) => {
+      const row = document.createElement("button");
+      row.className = "qntf-item";
+      row.innerHTML = `
+        <span class="qntf-item-glyph"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg></span>
+        <span class="qntf-item-main">
+          <span class="qntf-item-title">${title}<span class="qntf-item-dot"></span><time>${time}</time></span>
+          <span class="qntf-item-sub">${sub}</span>
+        </span>`;
+      row.onclick = () => {
+        row.classList.remove("is-unread");
+        sync();
+      };
+      list.append(row);
+      return row;
+    });
+
+    function sync() {
+      const count = list.querySelectorAll(".is-unread").length;
+      document.querySelector("#count").textContent = count ? `${count} 条未读` : "";
+      document.querySelector(".qntf-badge").classList.toggle("is-visible", count > 0);
+      trigger.setAttribute("aria-label", `消息通知，${count} 条未读`);
+      readAll.disabled = !count;
+      readAll.querySelector("span").textContent = count ? "全部已读" : "暂无未读";
+      rows.forEach(row => row.setAttribute("aria-label",
+        (row.classList.contains("is-unread") ? "未读，" : "已读，") + row.innerText));
+    }
+    function showPanel(open) {
+      panel.hidden = !open;
+      trigger.setAttribute("aria-expanded", String(open));
+      trigger.parentElement.classList.toggle("is-open", open);
+    }
+    function reset() {
+      showPanel(true);
+      rows.forEach((row, i) => row.classList.toggle("is-unread", i < 3));
+      sync();
+    }
+    readAll.onclick = () => {
+      rows.forEach(row => row.classList.remove("is-unread"));
+      sync();
+    };
+    document.querySelector("#reset").onclick = reset;
+    trigger.onclick = () => showPanel(panel.hidden);
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && !panel.hidden) {
+        showPanel(false);
+        trigger.focus();
+      }
+    });
+    reset();
+  </script>
+</body>
+</html>

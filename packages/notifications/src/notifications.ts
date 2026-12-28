@@ -1,6 +1,6 @@
 /** 青梧UI 通知铃铛组件：零框架依赖，纯 DOM + CSS，ARIA 键盘可达 */
 
-import { ICON_BELL } from "../../../icon/icons";
+import { ICON_BELL, ICON_CHECK } from "../../../icon/icons";
 import type { NotificationItem, NotificationsOptions } from "./types";
 
 const PREFERS_REDUCED =
@@ -52,7 +52,7 @@ const RING_BURST = 900;
 
 export class Notifications {
   private root: HTMLElement;
-  private items: NotificationItem[];
+  private items: NotificationItem[] = [];
   private emptyText: string;
   private customClass: string;
   private readonly width: "trigger" | "auto";
@@ -65,6 +65,7 @@ export class Notifications {
   private ringInterval: number;
   private readonly renderItemCb?: (item: NotificationItem) => HTMLElement;
   private readonly onItemClickCb?: (item: NotificationItem) => void;
+  private readonly onMarkAllReadCb?: () => void;
   private readonly onOpenChangeCb?: (open: boolean) => void;
 
   private isOpen = false;
@@ -76,15 +77,17 @@ export class Notifications {
 
   private trigger!: HTMLButtonElement;
   private badge!: HTMLElement;
+  private count!: HTMLElement;
+  private readAll!: HTMLButtonElement;
   private list!: HTMLUListElement;
   private panel!: HTMLElement;
 
   private onDocPointerDown: ((e: PointerEvent) => void) | null = null;
-  private onWinScroll: (() => void) | null = null;
+  private onWinScroll: ((event: Event) => void) | null = null;
 
   constructor(root: HTMLElement, opts: NotificationsOptions = {}) {
     this.root = root;
-    this.items = opts.items ?? [];
+    this.setItems(opts.items ?? [], opts.unreadCount);
     this.emptyText = opts.emptyText ?? "暂无消息";
     this.customClass = opts.className ?? "";
     this.width = opts.width ?? "auto";
@@ -97,8 +100,8 @@ export class Notifications {
     this.ringInterval = opts.ringInterval ?? 3000;
     this.renderItemCb = opts.renderItem;
     this.onItemClickCb = opts.onItemClick;
+    this.onMarkAllReadCb = opts.onMarkAllRead;
     this.onOpenChangeCb = opts.onOpenChange;
-    this.unreadCount = opts.unreadCount ?? 0;
 
     this.build(opts);
 
@@ -129,7 +132,6 @@ export class Notifications {
     this.badge = el("span", "qntf-badge");
     this.badge.setAttribute("aria-hidden", "true");
     this.trigger.append(this.badge);
-    this.syncBadge();
     this.applyRing();
     this.root.append(this.trigger);
 
@@ -139,10 +141,31 @@ export class Notifications {
     this.panel.id = `qntf-panel-${++UID}`;
     this.panel.setAttribute("role", "menu");
     this.panel.setAttribute("aria-label", ariaLabel);
+    this.trigger.setAttribute("aria-controls", this.panel.id);
+    const header = el("div", "qntf-header");
+    this.count = el("span", "qntf-count");
+    this.count.setAttribute("aria-live", "polite");
+    this.readAll = el("button", "qntf-read-all", ICON_CHECK + ICON_CHECK) as HTMLButtonElement;
+    this.readAll.type = "button";
+    this.readAll.setAttribute("role", "menuitem");
+    this.readAll.append(el("span"));
+    this.readAll.addEventListener("click", () => {
+      this.trigger.focus({ preventScroll: true });
+      this.markAllRead();
+    });
+    this.readAll.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" || e.key === "Tab") {
+        this.trigger.focus({ preventScroll: true });
+        if (e.key === "Escape" || e.shiftKey) e.preventDefault();
+        if (e.key === "Escape" || !e.shiftKey) this.close();
+      }
+    });
+    header.append(el("strong", "qntf-title", "消息通知"), this.count, this.readAll);
     this.list = el("ul", "qntf-list") as HTMLUListElement;
-    this.panel.append(this.list);
+    this.panel.append(header, this.list);
     document.body.append(this.panel);
 
+    this.syncBadge();
     this.renderItems();
 
     this.trigger.addEventListener("click", () => {
@@ -158,8 +181,15 @@ export class Notifications {
     });
   }
 
+  private setItems(items: NotificationItem[], count = items.filter((item) => item.unread).length): void {
+    this.unreadCount = count;
+    this.items = count === 0
+      ? items.map((item) => (item.unread ? { ...item, unread: false } : item))
+      : items;
+  }
+
   /** 渲染 */
-  private renderItems(): void {
+  private renderItems(animate = true): void {
     this.list.textContent = "";
     if (this.items.length === 0) {
       const empty = el("li", "qntf-empty", escapeHTML(this.emptyText));
@@ -170,14 +200,17 @@ export class Notifications {
     }
 
     const frag = document.createDocumentFragment();
-    const shouldStagger = this.shouldStagger();
+    const shouldStagger = animate && this.shouldStagger();
 
     this.items.forEach((item, i) => {
       const li = el("li", "qntf-item");
       li.dataset.index = String(i);
-      li.id = `qntf-item-${UID}-${i}`;
+      li.id = `${this.panel.id}-item-${i}`;
       li.setAttribute("role", "menuitem");
-      if (item.unread) li.classList.add("is-unread");
+      if (item.unread) {
+        li.classList.add("is-unread");
+        li.setAttribute("aria-description", "未读");
+      }
       if (shouldStagger) li.classList.add("is-enter");
 
       if (this.renderItemCb) {
@@ -203,7 +236,11 @@ export class Notifications {
   }
 
   private syncBadge(): void {
-    this.badge.classList.toggle("is-visible", this.unreadCount > 0);
+    const unread = this.unreadCount > 0;
+    this.badge.classList.toggle("is-visible", unread);
+    this.count.textContent = unread ? `${this.unreadCount} 条未读` : "";
+    this.readAll.disabled = !unread;
+    this.readAll.lastElementChild!.textContent = unread ? "全部已读" : "暂无未读";
   }
 
   private clearRingTimer(): void {
@@ -252,10 +289,13 @@ export class Notifications {
     requestAnimationFrame(() => this.panel.classList.add("is-open"));
 
     this.onDocPointerDown = (e) => {
-      if (this.isOpen && !this.root.contains(e.target as Node)) this.close();
+      const target = e.target as Node;
+      if (!this.root.contains(target) && !this.panel.contains(target)) this.close();
     };
     document.addEventListener("pointerdown", this.onDocPointerDown);
-    this.onWinScroll = () => this.position();
+    this.onWinScroll = (event) => {
+      if (event.target !== this.list) this.position();
+    };
     window.addEventListener("scroll", this.onWinScroll, true);
     window.addEventListener("resize", this.onWinScroll);
 
@@ -270,6 +310,7 @@ export class Notifications {
     this.root.classList.remove("is-open");
     this.panel.classList.remove("is-open");
     this.trigger.setAttribute("aria-expanded", "false");
+    this.trigger.removeAttribute("aria-activedescendant");
     this.active = -1;
 
     if (this.onDocPointerDown) {
@@ -304,26 +345,26 @@ export class Notifications {
     const gap = 8;
 
     this.panel.style.width = this.width === "auto" ? "max-content" : `${tr.width}px`;
-    if (this.width === "auto") {
-      this.panel.style.minWidth = `${tr.width}px`;
-    }
 
     /* 隐藏态测量：决定展开方向（不闪烁） */
     this.panel.style.visibility = "hidden";
+    this.list.style.maxHeight = "";
     const panelH = this.panel.offsetHeight;
     const panelW = this.panel.offsetWidth;
     const spaceBelow = window.innerHeight - tr.bottom;
     const spaceAbove = tr.top;
 
     const flipUp = spaceBelow - gap < panelH && spaceAbove > spaceBelow;
+    const available = (flipUp ? spaceAbove : spaceBelow) - gap - 8;
+    if (panelH > available) {
+      this.list.style.maxHeight = `${Math.max(0, available - panelH + this.list.offsetHeight)}px`;
+    }
     this.dir = flipUp ? "up" : "down";
     this.panel.classList.toggle("is-up", flipUp);
 
-    /* 左展开：避免面板探出视口右缘（铃铛通常在右侧） */
-    let left = Math.max(8, tr.right - panelW);
-    if (this.width === "auto" && panelW > window.innerWidth - 16) {
-      left = Math.max(8, window.innerWidth - panelW - 8);
-    }
+    /* 优先右对齐，左侧空间不足时改为左对齐 */
+    const anchor = tr.right - panelW >= 8 ? tr.right - panelW : tr.left;
+    const left = Math.max(8, Math.min(anchor, window.innerWidth - panelW - 8));
     this.panel.style.left = `${left}px`;
 
     if (flipUp) {
@@ -352,6 +393,11 @@ export class Notifications {
   private activate(index: number): void {
     const item = this.items[index];
     if (!item) return;
+    if (item.unread) {
+      const items = this.items.map((entry, i) => (i === index ? { ...entry, unread: false } : entry));
+      this.setItems(items, Math.max(0, this.unreadCount - 1));
+      this.syncBadge();
+    }
     this.onItemClickCb?.(item);
     this.close();
   }
@@ -426,7 +472,10 @@ export class Notifications {
         }
         break;
       case "Tab":
-        if (this.isOpen) this.close();
+        if (this.isOpen && !e.shiftKey && !this.readAll.disabled) {
+          e.preventDefault();
+          this.readAll.focus();
+        } else if (this.isOpen) this.close();
         break;
     }
   }
@@ -438,17 +487,28 @@ export class Notifications {
     return this.isOpen;
   }
 
+  /** 清除未读标记，保留消息和面板展开状态 */
+  markAllRead(): void {
+    if (!this.unreadCount) return;
+    this.update({ unreadCount: 0 });
+    this.onMarkAllReadCb?.();
+  }
+
   /** 外部同步 / 更新配置 */
   update(patch: Partial<NotificationsOptions>): void {
-    if ("items" in patch && patch.items) {
-      this.items = patch.items;
-      this.renderItems();
-      if (this.isOpen) this.applyStagger();
-    }
-    if ("unreadCount" in patch && patch.unreadCount !== undefined) {
-      this.unreadCount = patch.unreadCount;
+    if (patch.items || patch.unreadCount !== undefined) {
+      this.setItems(patch.items ?? this.items, patch.unreadCount);
       this.syncBadge();
       this.applyRing();
+      if (patch.items || !this.unreadCount) {
+        this.active = -1;
+        this.trigger.removeAttribute("aria-activedescendant");
+        this.renderItems(!!patch.items);
+        if (this.isOpen) {
+          if (patch.items) this.applyStagger();
+          this.position();
+        }
+      }
     }
     if ("ring" in patch && patch.ring !== undefined) {
       this.ring = patch.ring;

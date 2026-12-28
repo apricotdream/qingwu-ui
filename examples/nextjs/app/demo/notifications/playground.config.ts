@@ -36,7 +36,7 @@ export const BASE_ITEMS: NotificationItem[] = [
   {
     id: 5,
     title: "系统维护通知：本周六凌晨升级",
-    sub: "长 glyph 回归用例：徽标自动取首字母 S，不溢出方块",
+    sub: "预计维护两小时，期间暂时无法登录",
     glyph: "system",
     unread: false,
   },
@@ -87,25 +87,38 @@ export const NOTIFICATIONS_FIELDS: FieldDef[] = [
   },
 ];
 
+function demoItems(count: number) {
+  return BASE_ITEMS.map((item, i) => ({ ...item, unread: i < count }));
+}
+
 export function createNotifications(
   host: HTMLElement,
   v: Record<string, unknown>,
   log: LogFn,
 ): PlaygroundHandle {
-  let seq = 5;
+  let seq = BASE_ITEMS.length;
+  let items = demoItems(Number(v.unreadCount));
 
   const opts: Partial<NotificationsOptions> = {
-    items: BASE_ITEMS,
-    unreadCount: Number(v.unreadCount),
+    items,
     width: v.width === "trigger" ? "trigger" : "auto",
     ring: v.ring !== false,
     animate: v.animate !== false,
-    onItemClick: (item) => log(`点击条目「${item.title}」`),
+    onItemClick: (item) => {
+      items = items.map((entry) => entry.id === item.id ? { ...entry, unread: false } : entry);
+      log(`点击条目「${item.title}」`);
+    },
+    onMarkAllRead: () => {
+      items = items.map((item) => ({ ...item, unread: false }));
+      log("清空未读红点，所有消息已读");
+    },
     onOpenChange: (open) => log(open ? "面板展开" : "面板收起"),
   };
 
-  const ntf = new Notifications(host, opts);
-  log(`已挂载：${BASE_ITEMS.length} 条消息 + ${v.unreadCount} 未读红点`);
+  const bell = document.createElement("div");
+  host.append(bell);
+  const ntf = new Notifications(bell, opts);
+  log(`已挂载：${items.length} 条消息，${v.unreadCount} 条未读`);
 
   /* ---- 预览内小按钮：推送 / 清空未读 ---- */
   const bar = document.createElement("div");
@@ -121,9 +134,8 @@ export function createNotifications(
 
   const pushBtn = mkBtn("推送消息", true);
   pushBtn.addEventListener("click", () => {
-    const n = seq++;
-    const nextItems = [
-      ...(ntf.expanded ? [] : BASE_ITEMS),
+    const n = ++seq;
+    items = [
       {
         id: n,
         title: `系统消息 #${n}`,
@@ -131,23 +143,24 @@ export function createNotifications(
         glyph: "推",
         unread: true,
       },
-    ].slice(-6);
-    ntf.update({ items: nextItems });
-    ntf.update({ unreadCount: n });
-    log(`推送消息 #${n}，未读 ${n}`);
+      ...items,
+    ];
+    ntf.update({ items });
+    log(`推送消息 #${n}，未读 ${items.filter((item) => item.unread).length}`);
   });
 
   const clearBtn = mkBtn("清空未读", false);
-  clearBtn.addEventListener("click", () => {
-    ntf.update({ unreadCount: 0 });
-    log("清空未读红点");
-  });
+  clearBtn.addEventListener("click", () => ntf.markAllRead());
 
   bar.append(pushBtn, clearBtn);
   host.append(bar);
 
   return {
-    destroy: () => ntf.destroy(),
+    destroy: () => {
+      ntf.destroy();
+      bell.remove();
+      bar.remove();
+    },
     update: (values, changedKey) => {
       if (changedKey === "ring") {
         const on = values.ring === true;
@@ -160,24 +173,24 @@ export function createNotifications(
 
 export function notificationsToCode(v: Record<string, unknown>): CodegenInput {
   // 自包含 items 字面量，禁止引用外部 BASE_ITEMS
-  const itemsLiteral = JSON.stringify(BASE_ITEMS, null, 2)
+  const itemsLiteral = JSON.stringify(demoItems(Number(v.unreadCount)), null, 2)
     .split("\n")
     .map((l, i) => (i === 0 ? l : `  ${l}`))
     .join("\n");
 
   const lines: string[] = [`  items: ${itemsLiteral},`];
-  if (Number(v.unreadCount) !== 2) lines.push(`  unreadCount: ${v.unreadCount},`);
   if (v.width !== "auto") lines.push('  width: "trigger",');
   if (v.ring === false) lines.push("  ring: false,");
   if (v.animate === false) lines.push("  animate: false,");
   lines.push("  onItemClick: (item) => console.log(item),");
+  lines.push('  onMarkAllRead: () => console.log("全部已读"),');
   lines.push("  onOpenChange: (open) => console.log(open),");
 
   const stmt = `const ntf = new Notifications(el, {
 ${lines.join("\n")}
 });
 
-// 受控更新示例：ntf.update({ items: newItems, unreadCount: 0 });`;
+// 也可以调用 ntf.markAllRead() 将所有消息标为已读。`;
 
   return { meta: PKG.notifications, symbol: "Notifications", stmt };
 }

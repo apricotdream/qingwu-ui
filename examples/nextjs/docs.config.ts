@@ -1596,7 +1596,7 @@ export const COMPONENT_SECTIONS: DocSection[] = [
         href: "/demo/notifications",
         title: "Notifications 通知铃铛",
         en: "Notifications",
-        desc: "铃铛触发器 + 未读红点 + 手风琴错峰下拉面板，全键盘导航。",
+        desc: "未读消息以浅红底和红点标识，支持单条已读、全部已读和键盘导航。",
         keywords: [
           "通知",
           "铃铛",
@@ -1623,9 +1623,9 @@ export const COMPONENT_SECTIONS: DocSection[] = [
               },
               {
                 name: "unreadCount",
-                desc: "未读数：> 0 时触发器右上角显示红点徽标",
+                desc: "未读总数，传 0 会清除所有消息的未读标记",
                 type: "number",
-                default: "0",
+                default: "按 items 统计",
               },
               { name: "emptyText", desc: "空列表文案", type: "string", default: '"暂无消息"' },
               {
@@ -1701,8 +1701,14 @@ export const COMPONENT_SECTIONS: DocSection[] = [
             props: [
               {
                 name: "onItemClick",
-                desc: "点击条目回调（组件自动收起面板）",
+                desc: "点击条目时标为已读并收起面板，回调接收原始条目",
                 type: "(item: NotificationItem) => void",
+                default: "-",
+              },
+              {
+                name: "onMarkAllRead",
+                desc: "点击「全部已读」或调用 markAllRead() 清除未读标记后触发",
+                type: "() => void",
                 default: "-",
               },
               {
@@ -1732,6 +1738,12 @@ export const COMPONENT_SECTIONS: DocSection[] = [
                 name: "ntf.update(patch)",
                 desc: "外部同步：换 items / unreadCount / emptyText / ariaLabel / 受控展开",
                 type: "(patch: Partial<NotificationsOptions>) => void",
+                default: "-",
+              },
+              {
+                name: "ntf.markAllRead()",
+                desc: "将全部消息标为已读，保留消息和面板展开状态",
+                type: "() => void",
                 default: "-",
               },
               {

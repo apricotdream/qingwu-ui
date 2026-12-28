@@ -52,7 +52,7 @@ Full docs (install / props / AI providers / clipper extension) in [`packages/ai-
 | [`@qingwu-ui/upload`](./packages/upload/README.md) | Image upload: drag & drop / button trigger, client-side compression (original / WebP / AVIF) | 1.1.0 |
 | [`@qingwu-ui/button`](./packages/button/README.md) | Pill-shaped button: default / primary / amber / icon | 1.0.0 |
 | [`@qingwu-ui/tag-input`](./packages/tag-input/README.md) | Quick tag insertion: shortcut bar + controlled / uncontrolled modes | 1.0.0 |
-| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | Notification bell: unread red-dot badge, accordion stagger panel, unread bell-ring swing | 1.0.0 |
+| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | Notification bell with pale red unread highlights and actions to mark one or all messages as read | 1.1.0 |
 | [`@qingwu-ui/action-menu`](./packages/action-menu/README.md) | Radial action menu: fan-out reveal, FAB / custom trigger | 1.0.0 |
 | [`@qingwu-ui/skeleton`](./packages/skeleton/README.md) | Runtime-measured auto skeleton, snapshot-to-static-HTML (SSR) | 1.0.0 |
 | [`@qingwu-ui/text-layout`](./packages/text-layout/README.md) | Text layout engine: Canvas measurement, virtual scroll heights, multi-line truncation | 1.0.0 |

@@ -11,7 +11,7 @@ export interface NotificationItem {
   /** 左侧徽标字符，建议 1 个汉字或 1～2 个拉丁字母；默认取 title 首字。
    *  超长时组件自动规整：纯拉丁 ≤2 字符大写显示（"ai"→"AI"），其余取首字符（"system"→"S"），完整值经 title 属性悬停可见 */
   glyph?: string;
-  /** 是否未读（行尾显示未读圆点标识） */
+  /** 是否未读（浅红背景和红点） */
   unread?: boolean;
   /** 自定义数据透传 */
   [key: string]: unknown;
@@ -19,7 +19,7 @@ export interface NotificationItem {
 
 /** 通知铃铛构造配置 */
 export interface NotificationsOptions {
-  /** 未读数：> 0 时触发器右上角显示红点徽标 */
+  /** 未读总数，默认按 items 统计，传 0 会清除列表的未读标记 */
   unreadCount?: number;
   /** 下拉面板条目列表 */
   items?: NotificationItem[];
@@ -55,6 +55,8 @@ export interface NotificationsOptions {
   renderItem?: (item: NotificationItem) => HTMLElement;
   /** 点击条目回调（组件自动收起面板） */
   onItemClick?: (item: NotificationItem) => void;
+  /** 全部标为已读后触发，供宿主同步状态 */
+  onMarkAllRead?: () => void;
   /** 展开状态变化回调（宿主可在打开时标记全部已读） */
   onOpenChange?: (open: boolean) => void;
 }

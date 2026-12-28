@@ -291,7 +291,7 @@
     },
     "packages/notifications": {
       "name": "@qingwu-ui/notifications",
-      "version": "1.0.0",
+      "version": "1.1.0",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "happy-dom": "^21.0.4",

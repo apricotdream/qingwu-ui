@@ -3,6 +3,7 @@
 import { ICON_MOON } from "@icon/icons";
 import type { NotificationItem, NotificationsOptions } from "@qingwu-ui/notifications";
 import { Notifications } from "@qingwu-ui/notifications";
+import "@qingwu-ui/button/style.css";
 import "@qingwu-ui/notifications/style.css";
 import { useEffect, useRef } from "react";
 import DemoCard from "@/components/DemoCard";
@@ -54,7 +55,8 @@ const KEYS: { key: string; desc: string }[] = [
   { key: "↑ / ↓", desc: "在条目间移动高亮" },
   { key: "Home / End", desc: "跳到首 / 尾条目" },
   { key: "Enter", desc: "确认选中高亮条目" },
-  { key: "Esc / Tab", desc: "收起面板" },
+  { key: "Tab", desc: "有未读时聚焦「全部已读」，再次按下离开面板" },
+  { key: "Esc", desc: "收起面板" },
 ];
 
 /* ---- 场景卡代码：手写实例化语句，框架外壳由 codegen 统一产出 ---- */
@@ -65,7 +67,7 @@ export default function NotificationsPage() {
     <div className="demo-grid">
       <Playground
         title="Notifications 通知铃铛"
-        desc="铃铛触发器 + 未读红点徽标 + 手风琴错峰下拉面板。未读时铃铛左右摆动（摇铃动画可实时关闭），受控更新：预览内按钮可动态推送消息 / 清空未读。调整属性后点「应用」。"
+        desc="点击铃铛查看消息。未读消息以浅红底和红点标识，点击单条可标为已读，点击「全部已读」可一次清除所有未读标记。"
         fields={NOTIFICATIONS_FIELDS}
         create={createNotifications}
         toCode={notificationsToCode}
@@ -76,7 +78,7 @@ export default function NotificationsPage() {
       {/* 基础铃铛 */}
       <DemoCard
         title="基础：未读红点"
-        desc="默认渲染 title + sub + 首字 glyph + 未读圆点；未读数 > 0 时触发器右上角弹入朱砂红点。"
+        desc="未读消息显示浅红底和红点。全部已读后保留消息，铃铛停止摆动。"
         snippets={snippet(`const ntf = new Notifications(el, {
   items: [
     { id: 1, title: "青梧 UI 0.9.0 发布", sub: "12 包全量对齐", glyph: "梧", unread: true },
@@ -143,7 +145,7 @@ export default function NotificationsPage() {
         desc="触发器贴近视口底部时面板自动向上展开，错峰动画同步反向（自下而上逐条按下）。"
         snippets={snippet(`const ntf = new Notifications(el, {
   items: BASE_ITEMS,
-  unreadCount: 1
+  unreadCount: 2
 });`)}
       >
         <div
@@ -154,7 +156,7 @@ export default function NotificationsPage() {
             minHeight: 260,
           }}
         >
-          <NotificationsHost options={{ items: BASE_ITEMS, unreadCount: 1 }} />
+          <NotificationsHost options={{ items: BASE_ITEMS, unreadCount: 2 }} />
         </div>
       </DemoCard>
 
