@@ -1,6 +1,7 @@
 "use client";
 
 import { Carousel, type CarouselOptions } from "@qingwu-ui/carousel";
+import "@qingwu-ui/carousel/style.css";
 import { useEffect, useRef, useState } from "react";
 import DemoCard from "@/components/DemoCard";
 import Playground from "@/components/Playground";
@@ -100,7 +101,13 @@ function FloatThumbsDemo() {
       <div ref={rootRef} />
       <label
         className="tl-range-label"
-        style={{ fontSize: 14, color: "#1d2b2c", display: "inline-flex", alignItems: "center", gap: 6 }}
+        style={{
+          fontSize: 14,
+          color: "#1d2b2c",
+          display: "inline-flex",
+          alignItems: "center",
+          gap: 6,
+        }}
       >
         <input type="checkbox" checked={float} onChange={(e) => setFloat(e.target.checked)} />
         悬浮缩略图（仅 ≤560px 可见效果）

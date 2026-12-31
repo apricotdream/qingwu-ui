@@ -79,6 +79,16 @@
   font-weight: 500;
 }
 
+@supports (font-size: 1cqi) {
+  .qw-upload-dropzone {
+    container-type: inline-size;
+  }
+
+  .qw-upload-main {
+    font-size: clamp(0.875rem, 0.75rem + 0.625cqi, 1rem);
+  }
+}
+
 .qw-upload-main em {
   font-style: normal;
   color: #2ba8fb;

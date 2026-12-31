@@ -45,22 +45,22 @@ import "@qingwu-ui/ai-editor/styles";
 
 | 包名 | 定位 | 版本 |
 |---|---|---|
-| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI 富文本编辑器（Tiptap + React 19）+ Web Clipper 扩展 | 1.5.0 |
-| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 / 日期任务 | 1.4.1 |
+| [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI 富文本编辑器（Tiptap + React 19）+ Web Clipper 扩展 | 1.5.1 |
+| [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 / 日期任务 | 1.4.2 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | 搜索框 / 命令面板：打字机占位、全键盘导航、分类筛选 | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | 下拉选择器：手风琴错峰动画、自适应翻转、视口高度钳制 | 1.0.0 |
 | [`@qingwu-ui/cascader`](./packages/cascader/README.md) | 级联下拉框，支持异步加载、可配置的展开延迟和父子联动多选 | 1.1.0 |
 | [`@qingwu-ui/toast`](./packages/toast/README.md) | Toast 通知：ARIA live region、Promise 链、队列管理 | 1.0.0 |
-| [`@qingwu-ui/upload`](./packages/upload/README.md) | 图片上传：拖拽 / 按钮触发、客户端压缩（原图 / WebP / AVIF） | 1.1.0 |
+| [`@qingwu-ui/upload`](./packages/upload/README.md) | 图片上传：拖拽 / 按钮触发、客户端压缩（原图 / WebP / AVIF） | 1.1.1 |
 | [`@qingwu-ui/button`](./packages/button/README.md) | 胶囊形按钮：default / primary / amber / icon | 1.0.0 |
 | [`@qingwu-ui/tag-input`](./packages/tag-input/README.md) | 标签快捷插入：快捷栏 + 受控 / 非受控双模式 | 1.0.0 |
-| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | 通知铃铛，支持浅红底未读提示、单条已读和全部已读 | 1.1.0 |
+| [`@qingwu-ui/notifications`](./packages/notifications/README.md) | 通知铃铛，支持浅红底未读提示、单条已读和全部已读 | 1.1.1 |
 | [`@qingwu-ui/action-menu`](./packages/action-menu/README.md) | 径向快捷操作菜单：扇形展开、FAB / 自定义触发 | 1.0.0 |
 | [`@qingwu-ui/skeleton`](./packages/skeleton/README.md) | 运行时测量自动骨架屏，可快照静态 HTML（SSR） | 1.0.0 |
 | [`@qingwu-ui/text-layout`](./packages/text-layout/README.md) | 文本排版引擎：Canvas 测量、虚拟滚动高度、多行截断 | 1.0.0 |
-| [`@qingwu-ui/carousel`](./packages/carousel/README.md) | 轮播图 / Hero：双层图分层入场（背景先滑入、角色再淡入上移）、文案逐行滑入、缩略图导航 | 1.0.1 |
-| [`@qingwu-ui/avatar`](./packages/avatar/README.md) | 头像编辑器：点击头像进入裁剪，拖拽 / 缩放 / 旋转 / 圆角，本地导出 Blob / dataURL | 1.0.1 |
-| [`@qingwu-ui/confirm`](./packages/confirm/README.md) | 确认框：从触发控件 morph 转场、异步确认 loading、互斥单例 | 1.0.0 |
+| [`@qingwu-ui/carousel`](./packages/carousel/README.md) | 轮播图 / Hero：双层图分层入场（背景先滑入、角色再淡入上移）、文案逐行滑入、缩略图导航 | 1.0.2 |
+| [`@qingwu-ui/avatar`](./packages/avatar/README.md) | 头像编辑器：点击头像进入裁剪，拖拽 / 缩放 / 旋转 / 圆角，本地导出 Blob / dataURL | 1.0.2 |
+| [`@qingwu-ui/confirm`](./packages/confirm/README.md) | 确认框：从触发控件 morph 转场、异步确认 loading、互斥单例 | 1.0.1 |
 | [`@qingwu-ui/scroll-fab`](./packages/scroll-fab/README.md) | 悬浮滚动栏：绕圈翻转「滚到底/回顶部」、Lenis 可插拔、银杏叶异形、单模式/阈值显隐/onScroll | 1.0.0 |
 | [`@qingwu-ui/flowchart`](./packages/flowchart/README.md) | 将 JSON 节点和连线渲染为可交互的流程图 | 0.1.0-beta.4 |
 | [`@qingwu-ui/holiday-data`](./packages/holiday-data/README.md) | 中国年度放假调休与节日资料包，包含公告来源、历史覆盖状态和可离线使用的 JSON 数据 | 1.1.3 |
@@ -68,7 +68,7 @@ import "@qingwu-ui/ai-editor/styles";
 | [`@qingwu-ui/tiptop`](./packages/tiptop/README.md) | 漫画气泡提示组件，支持悬停、键盘聚焦和点击固定，可随可用空间调整方向，并提供逐字显示、淡入和静态三种模式 | 0.1.2 |
 | [`@qingwu-ui/data-list`](./packages/data-list/README.md) | 数据列表，支持分页、跨页选择、固定列、单元格编辑、字段排序和条件配色 | 0.4.0 |
 | [`@qingwu-ui/loading`](./packages/loading/README.md) | 加载与盖章动画，支持九个位置、自定义印文和等待播完 | 0.1.0 |
-| [`@qingwu-ui/tokens`](./packages/tokens/README.md) | 青梧 UI 的 CSS 设计令牌，包含间距、圆角和字号变量 | 1.0.2 |
+| [`@qingwu-ui/tokens`](./packages/tokens/README.md) | 青梧 UI 的 CSS 设计令牌，包含间距、圆角和字号变量 | 1.1.0 |
 
 > 版本栏列出各组件在本仓库的版本。
 

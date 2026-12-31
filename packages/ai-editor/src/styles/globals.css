@@ -299,17 +299,17 @@
 
 .qingwu-editor .ProseMirror h1 {
   color: var(--qw-heading-1);
-  font-size: 2.25rem;
+  font-size: var(--qw-text-fluid-4xl);
 }
 
 .qingwu-editor .ProseMirror h2 {
   color: var(--qw-heading-2);
-  font-size: 1.75rem;
+  font-size: var(--qw-text-fluid-3xl);
 }
 
 .qingwu-editor .ProseMirror h3 {
   color: var(--qw-heading-3);
-  font-size: 1.5rem;
+  font-size: var(--qw-text-fluid-2xl);
 }
 
 .qingwu-editor .ProseMirror h4 {
@@ -527,7 +527,9 @@
 }
 
 .qingwu-editor .ProseMirror :is(ol, ul):not([data-type="taskList"]) > li::before {
-  transition: background-color 140ms ease, color 140ms ease;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
 }
 
 @media (hover: hover) and (pointer: fine) {
@@ -540,7 +542,10 @@
     background-color: var(--qw-row-hover);
   }
 
-  .qingwu-editor .ProseMirror :is(ol, ul):not([data-type="taskList"]) > li:where(:has(> :is(p, h1, h2, h3, h4, h5, h6):hover), :hover:not(:has(:hover)))::before {
+  .qingwu-editor
+    .ProseMirror
+    :is(ol, ul):not([data-type="taskList"])
+    > li:where(:has(> :is(p, h1, h2, h3, h4, h5, h6):hover), :hover:not(:has(:hover)))::before {
     background-color: var(--color-qingwu-600, #0891b2);
     color: #ffffff;
   }
@@ -555,7 +560,10 @@
   background-color: var(--qw-row-active);
 }
 
-.qingwu-editor .ProseMirror :is(ol, ul):not([data-type="taskList"]) > li.qw-active-list-item::before {
+.qingwu-editor
+  .ProseMirror
+  :is(ol, ul):not([data-type="taskList"])
+  > li.qw-active-list-item::before {
   background-color: var(--color-qingwu-700, #0e7490);
   color: #ffffff;
 }

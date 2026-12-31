@@ -69,7 +69,7 @@
     },
     "packages/ai-editor": {
       "name": "@qingwu-ui/ai-editor",
-      "version": "1.5.0",
+      "version": "1.5.1",
       "bin": {
         "qingwu-ai-editor": "dist/cli.mjs",
       },
@@ -156,7 +156,7 @@
     },
     "packages/avatar": {
       "name": "@qingwu-ui/avatar",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -181,7 +181,7 @@
     },
     "packages/calendar/ui": {
       "name": "@qingwu-ui/calendar",
-      "version": "1.4.1",
+      "version": "1.4.2",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -197,7 +197,7 @@
     },
     "packages/carousel": {
       "name": "@qingwu-ui/carousel",
-      "version": "1.0.1",
+      "version": "1.0.2",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -223,7 +223,7 @@
     },
     "packages/confirm": {
       "name": "@qingwu-ui/confirm",
-      "version": "1.0.0",
+      "version": "1.0.1",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "@size-limit/preset-small-lib": "^13.0.1",
@@ -291,7 +291,7 @@
     },
     "packages/notifications": {
       "name": "@qingwu-ui/notifications",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "devDependencies": {
         "@qingwu-ui/tsconfig": "workspace:*",
         "happy-dom": "^21.0.4",
@@ -414,11 +414,11 @@
     },
     "packages/tokens": {
       "name": "@qingwu-ui/tokens",
-      "version": "1.0.2",
+      "version": "1.1.0",
     },
     "packages/upload": {
       "name": "@qingwu-ui/upload",
-      "version": "1.1.0",
+      "version": "1.1.1",
       "dependencies": {
         "@qingwu-ui/button": "^1.0.0",
       },

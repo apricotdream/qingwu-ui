@@ -209,7 +209,7 @@
   border-bottom: 1px solid var(--qntf-line);
 }
 .qntf-title {
-  font-size: var(--qw-text-lg);
+  font-size: var(--qw-text-fluid-lg);
   font-weight: 600;
 }
 .qntf-count {
@@ -231,7 +231,7 @@
   background: transparent;
   border: none;
   border-radius: var(--qw-radius-md);
-  font: 600 var(--qw-text-sm)/1.5 var(--qntf-font-ui);
+  font: 600 var(--qw-text-sm) / 1.5 var(--qntf-font-ui);
   color: var(--qntf-teal);
   cursor: pointer;
   white-space: nowrap;

@@ -114,7 +114,7 @@
 }
 .qav-title {
   margin: 0;
-  font-size: var(--qw-text-lg);
+  font-size: var(--qw-text-fluid-lg);
 }
 .qav-close {
   display: grid;

@@ -1,5 +1,9 @@
 # @qingwu-ui/tokens
 
+## 1.1.0
+
+- 新增五档流式字号变量，从 --qw-text-fluid-lg 到 --qw-text-fluid-4xl，保留原有常规字号。
+
 ## 1.0.2
 
 ### 文档

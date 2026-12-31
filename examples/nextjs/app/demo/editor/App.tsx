@@ -551,7 +551,7 @@ export default function App() {
       <header className="sticky top-0 z-40 border-b border-default-200 bg-background/80 backdrop-blur-md">
         <div className="max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 px-3 sm:px-6 py-2 sm:py-3">
           <div className="flex items-center gap-2 sm:gap-3 min-w-0">
-            <h1 className="text-base sm:text-lg font-semibold tracking-wide truncate">
+            <h1 className="text-[length:var(--qw-text-fluid-lg)] font-semibold tracking-wide truncate">
               {t("app.title")}
             </h1>
             <span className="text-[11px] sm:text-xs text-default-400 hidden sm:inline">

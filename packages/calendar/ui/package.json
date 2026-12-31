@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/calendar",
-  "version": "1.4.1",
+  "version": "1.4.2",
   "description": "青梧 UI 农历与备忘日历 —— 框架无关，支持农历、节假日、节气、日期范围标记、记事与任务",
   "type": "module",
   "license": "Apache-2.0",

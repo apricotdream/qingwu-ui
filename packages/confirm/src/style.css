@@ -110,7 +110,7 @@
     width: 25rem;
     max-width: calc(100vw - 2rem);
     max-height: calc(100vh - 2rem);
-  /* biome-ignore lint/suspicious/noDuplicateProperties: 渐进增强，dvh 随移动端动态工具栏伸缩 */
+    /* biome-ignore lint/suspicious/noDuplicateProperties: 渐进增强，dvh 随移动端动态工具栏伸缩 */
     max-height: calc(100dvh - 2rem);
     overflow: auto;
     padding: var(--qw-space-5);
@@ -175,7 +175,8 @@
   }
 
   .qc-title {
-    font-size: var(--qw-text-lg);
+    font-size: var(--qw-text-fluid-lg);
+    overflow-wrap: anywhere;
     font-weight: 650;
     line-height: 1.35;
     letter-spacing: 0.01em;

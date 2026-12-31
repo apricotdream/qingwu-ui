@@ -4,6 +4,78 @@ import Link from "next/link";
 const VERSIONS = [
   {
     version: "1.1.0",
+    date: "2026-12-31",
+    tag: "tokens",
+    changes: [
+      {
+        type: "feat",
+        text: "新增五档流式字号变量，从 --qw-text-fluid-lg 到 --qw-text-fluid-4xl，保留原有常规字号。",
+      },
+    ],
+  },
+  {
+    version: "1.0.2",
+    date: "2026-12-31",
+    tag: "carousel",
+    changes: [
+      {
+        type: "improve",
+        text: "主标题、副标题和描述随视口宽度平滑缩放，修复主标题在 48rem 断点处突然变大的问题。",
+      },
+    ],
+  },
+  {
+    version: "1.5.1",
+    date: "2026-12-31",
+    tag: "ai-editor",
+    changes: [
+      {
+        type: "improve",
+        text: "应用标题和正文中的一至三级标题随视口宽度平滑缩放，保留桌面端最大字号。",
+      },
+    ],
+  },
+  {
+    version: "1.4.2",
+    date: "2026-12-31",
+    tag: "calendar",
+    changes: [
+      {
+        type: "improve",
+        text: "农历、节日和节气标题根据详情栏可用宽度调整字号，日期网格保持原有字号。",
+      },
+    ],
+  },
+  {
+    version: "1.1.1",
+    date: "2026-12-31",
+    tag: "upload",
+    changes: [{ type: "improve", text: "拖拽区主提示语根据上传框的内容宽度调整字号。" }],
+  },
+  {
+    version: "1.0.1",
+    date: "2026-12-31",
+    tag: "confirm",
+    changes: [
+      { type: "improve", text: "确认框标题随视口宽度调整字号，连续长文本可在面板内换行。" },
+    ],
+  },
+  {
+    version: "1.0.2",
+    date: "2026-12-31",
+    tag: "avatar",
+    changes: [{ type: "improve", text: "头像编辑面板标题随视口宽度平滑缩放。" }],
+  },
+  {
+    version: "1.1.1",
+    date: "2026-12-31",
+    tag: "notifications",
+    changes: [
+      { type: "improve", text: "通知面板标题随视口宽度平滑缩放，消息列表和未读数保持原有字号。" },
+    ],
+  },
+  {
+    version: "1.1.0",
     date: "2026-12-28",
     tag: "notifications",
     changes: [

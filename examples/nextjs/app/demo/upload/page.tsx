@@ -1,14 +1,15 @@
 "use client";
 
 import { ImageUpload, type UploadOptions } from "@qingwu-ui/upload";
+import "@qingwu-ui/upload/style.css";
 import { useEffect, useRef } from "react";
 import DemoCard from "@/components/DemoCard";
 import Playground from "@/components/Playground";
+import { COMPONENT_SECTIONS } from "@/docs.config";
+import { asset } from "@/lib/assets";
 import { genAll } from "@/lib/codegen";
 import { PKG } from "@/lib/pkg-meta";
-import { asset } from "@/lib/assets";
-import { COMPONENT_SECTIONS } from "@/docs.config";
-import { UPLOAD_FIELDS, createUpload, uploadToCode } from "./playground.config";
+import { createUpload, UPLOAD_FIELDS, uploadToCode } from "./playground.config";
 
 /* ---- 静态卡通用挂载 ---- */
 function StaticUpload({ options }: { options: Partial<UploadOptions> }) {

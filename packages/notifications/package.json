@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/notifications",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "青梧 UI 通知铃铛，支持未读高亮、单条已读、全部已读和键盘导航",
   "type": "module",
   "license": "Apache-2.0",
