@@ -1,0 +1,101 @@
+{
+  "name": "@qingwu-ui/markdown",
+  "version": "1.0.0",
+  "description": "青梧 UI Markdown 渲染、React 组件与独立的 SSE 事件流读取工具",
+  "type": "module",
+  "license": "Apache-2.0",
+  "sideEffects": [
+    "./dist/style.css"
+  ],
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.mts",
+      "import": "./dist/index.mjs",
+      "require": "./dist/index.cjs"
+    },
+    "./react": {
+      "types": "./dist/react.d.mts",
+      "import": "./dist/react.mjs",
+      "require": "./dist/react.cjs"
+    },
+    "./sse": {
+      "types": "./dist/sse.d.mts",
+      "import": "./dist/sse.mjs",
+      "require": "./dist/sse.cjs"
+    },
+    "./math": {
+      "types": "./dist/math.d.mts",
+      "import": "./dist/math.mjs",
+      "require": "./dist/math.cjs"
+    },
+    "./highlight": {
+      "types": "./dist/highlight.d.mts",
+      "import": "./dist/highlight.mjs",
+      "require": "./dist/highlight.cjs"
+    },
+    "./style.css": "./dist/style.css",
+    "./package.json": "./package.json"
+  },
+  "main": "./dist/index.cjs",
+  "module": "./dist/index.mjs",
+  "types": "./dist/index.d.mts",
+  "files": [
+    "dist",
+    "README.md",
+    "CHANGELOG.md"
+  ],
+  "scripts": {
+    "build": "tsdown && bun ../../tooling/build-css.ts dist/style.css src/style.css && bun build-style.ts",
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@types/markdown-it": "^14.1.2",
+    "dompurify": "^3.5.1",
+    "eventsource-parser": "^3.1.0",
+    "highlight.js": "~11.11.0",
+    "katex": "^0.19.0",
+    "markdown-it": "^14.3.3",
+    "markdown-it-task-lists": "2.1.1",
+    "pele": "^1.8.0"
+  },
+  "peerDependencies": {
+    "react": ">=18"
+  },
+  "peerDependenciesMeta": {
+    "react": {
+      "optional": true
+    }
+  },
+  "devDependencies": {
+    "@qingwu-ui/tsconfig": "workspace:*",
+    "@types/react": "^19.2.17",
+    "react": "^19.2.8",
+    "tsdown": "^0.22.14",
+    "typescript": "^7.0.2",
+    "vitest": "^4.1.12"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/apricotdream/qingwu-ui.git",
+    "directory": "packages/markdown"
+  },
+  "homepage": "https://github.com/apricotdream/qingwu-ui#readme",
+  "bugs": {
+    "url": "https://github.com/apricotdream/qingwu-ui/issues"
+  },
+  "keywords": [
+    "markdown",
+    "streaming",
+    "sse",
+    "qingwu",
+    "react"
+  ],
+  "author": "Qingwu Team",
+  "engines": {
+    "node": ">=20"
+  }
+}

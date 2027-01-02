@@ -46,6 +46,7 @@ import "@qingwu-ui/ai-editor/styles";
 | 包名 | 定位 | 版本 |
 |---|---|---|
 | [`@qingwu-ui/ai-editor`](./packages/ai-editor/README.md) | AI 富文本编辑器（Tiptap + React 19）+ Web Clipper 扩展 | 1.5.1 |
+| [`@qingwu-ui/markdown`](./packages/markdown/README.md) | 原生与 React Markdown 渲染、公式、图表及独立 SSE 解析 | 1.0.0 |
 | [`@qingwu-ui/calendar`](./packages/calendar/ui/README.md) | 自渲染日历：农历 / 节气 / 节日 / 黄历宜忌 / 日期任务 | 1.4.2 |
 | [`@qingwu-ui/search`](./packages/search/README.md) | 搜索框 / 命令面板：打字机占位、全键盘导航、分类筛选 | 1.0.1 |
 | [`@qingwu-ui/select`](./packages/select/README.md) | 下拉选择器：手风琴错峰动画、自适应翻转、视口高度钳制 | 1.0.0 |
@@ -187,6 +188,7 @@ onUnmounted(() => box?.destroy());
 qingwu-ui/
 ├── packages/
 │   ├── ai-editor/       # @qingwu-ui/ai-editor —— AI 富文本编辑器 + Web Clipper 扩展
+│   ├── markdown/        # @qingwu-ui/markdown —— Markdown 渲染与 SSE 解析
 │   ├── calendar/ui/     # @qingwu-ui/calendar —— 自渲染日历（农历 / 节气 / 节日 / 黄历）
 │   ├── search/          # @qingwu-ui/search —— 搜索框 / 命令面板
 │   ├── select/          # @qingwu-ui/select —— 下拉选择器
