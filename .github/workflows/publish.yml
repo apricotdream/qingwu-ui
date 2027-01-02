@@ -80,19 +80,23 @@ jobs:
             bun tooling/publish-check/index.ts $RELEASE_PACKAGES
           fi
 
-      - id: pub
+      # 仅供独立分支首发。npm 暂存后仍需维护者在 npm 上审批。
+      - name: 暂存 Markdown 首版
+        if: github.ref == 'refs/heads/release/markdown-1.0.0' && inputs.packages == 'markdown'
+        working-directory: packages/markdown
         env:
-          RELEASE_PACKAGES: ${{ inputs.packages }}
-          RELEASE_DRY_RUN: ${{ inputs.dry_run }}
-          RELEASE_TAG: ${{ inputs.tag }}
+          NODE_AUTH_TOKEN: ${{ !inputs.dry_run && secrets.NPM_STAGE_TOKEN || '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          args=()
-          if [[ "$RELEASE_DRY_RUN" == "true" ]]; then args+=(--dry-run); fi
-          if [[ -n "$RELEASE_TAG" ]]; then args+=("--tag=$RELEASE_TAG"); fi
-          read -r -a packages <<< "$RELEASE_PACKAGES"
-          bun tooling/ci-publish/index.ts "${args[@]}" "${packages[@]}"
-
-      # 发布成功后补阿里源同步；公司私服（proxy 上游=npmmirror）随之命中
-      - name: Sync npmmirror
-        if: ${{ !inputs.dry_run && steps.pub.outputs.published != '' }}
-        run: bun tooling/npmmirror-sync/index.ts ${{ steps.pub.outputs.published }}
+          set -euo pipefail
+          node -e 'const p=require("./package.json");if(p.name!=="@qingwu-ui/markdown" || p.version!=="1.0.0") process.exit(1)'
+          args=(--access public --tag latest --registry=https://registry.npmjs.org/ --ignore-scripts)
+          if [[ "$DRY_RUN" == "true" ]]; then
+            args+=(--dry-run)
+          else
+            test -n "$NODE_AUTH_TOKEN" || { echo "::error::需要 NPM_STAGE_TOKEN"; exit 1; }
+            export NPM_CONFIG_USERCONFIG="$RUNNER_TEMP/qw-stage.npmrc"
+            echo '//registry.npmjs.org/:_authToken=${NODE_AUTH_TOKEN}' > "$NPM_CONFIG_USERCONFIG"
+            args+=(--provenance)
+          fi
+          npm stage publish "${args[@]}"
