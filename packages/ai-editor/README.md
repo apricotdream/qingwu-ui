@@ -36,6 +36,8 @@
 
 ## 安装
 
+从 1.5.2 起，编辑器通过 `@qingwu-ui/markdown` 复用 SSE 解析和公式渲染，安装时会自动带入。已有项目仍使用原有的编辑器入口和样式。只需展示聊天回复时，可直接使用[青梧 Markdown](https://github.com/apricotdream/qingwu-ui/tree/main/packages/markdown)。
+
 ```bash
 npm install @qingwu-ui/ai-editor
 ```

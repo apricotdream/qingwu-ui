@@ -69,7 +69,7 @@
     },
     "packages/ai-editor": {
       "name": "@qingwu-ui/ai-editor",
-      "version": "1.5.1",
+      "version": "1.5.2",
       "bin": {
         "qingwu-ai-editor": "dist/cli.mjs",
       },
@@ -82,6 +82,7 @@
         "@file-viewer/renderer-spreadsheet": "2.4.0",
         "@file-viewer/renderer-text": "2.4.0",
         "@file-viewer/renderer-word": "2.4.0",
+        "@qingwu-ui/markdown": "^1.0.0",
         "@qingwu-ui/text-layout": "^1.0.0",
         "@qingwu-ui/toast": "^1.0.0",
         "@tiptap/core": "^3.32.0",

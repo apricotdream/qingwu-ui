@@ -75,6 +75,7 @@ export default defineConfig({
         // 且不得被浏览器化为桩模块（浏览器主入口已不引用 node 模块）。
         if (id === "node:http" || id.startsWith("node:")) return true;
         if (id === "react" || id === "react-dom" || id.startsWith("react/")) return true;
+        if (id.startsWith("@qingwu-ui/markdown/")) return true;
         if (id.startsWith("@tiptap/")) return true;
         if (id.startsWith("@ai-sdk/")) return true;
         if (id.startsWith("@file-viewer/")) return true;

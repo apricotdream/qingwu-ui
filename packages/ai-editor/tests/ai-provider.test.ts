@@ -177,3 +177,33 @@ describe("AI 提供商", () => {
     expect(prompt).toContain("AI 写作助手");
   });
 });
+
+it("跨分块读取多行 SSE，在结束标记后忽略多余数据", async () => {
+  const data =
+    'data: {"choices":\r\ndata: [{"delta":{"content":"青梧"}}]}\r\n\r\ndata: [DONE]\n\ndata: {"error":{"message":"不应处理"}}\n\n';
+  const body = new ReadableStream({
+    start(controller) {
+      for (const byte of new TextEncoder().encode(data)) controller.enqueue(Uint8Array.of(byte));
+      controller.close();
+    },
+  });
+  vi.stubGlobal(
+    "fetch",
+    vi
+      .fn()
+      .mockResolvedValue(new Response(body, { headers: { "Content-Type": "text/event-stream" } })),
+  );
+  await expect(createOpenAICompatProvider(config).generate(request)).resolves.toBe("青梧");
+});
+
+it("传递具名 SSE 错误事件", async () => {
+  vi.stubGlobal(
+    "fetch",
+    vi.fn().mockResolvedValue(
+      new Response('event: error\ndata: {"message":"对话已中断"}\n\n', {
+        headers: { "Content-Type": "text/event-stream" },
+      }),
+    ),
+  );
+  await expect(createOpenAICompatProvider(config).generate(request)).rejects.toThrow("对话已中断");
+});

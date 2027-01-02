@@ -1,6 +1,6 @@
 {
   "name": "@qingwu-ui/ai-editor",
-  "version": "1.5.1",
+  "version": "1.5.2",
   "description": "青梧 AI 编辑器 —— 面向中文用户的智能富文本编辑器，基于 Tiptap + React 19",
   "type": "module",
   "license": "Apache-2.0",
@@ -58,6 +58,7 @@
     "typecheck": "tsc --noEmit"
   },
   "dependencies": {
+    "@qingwu-ui/markdown": "^1.0.0",
     "@file-viewer/core": "2.4.0",
     "@file-viewer/react": "2.4.0",
     "@file-viewer/renderer-archive": "2.4.0",

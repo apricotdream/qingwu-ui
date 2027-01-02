@@ -1,4 +1,4 @@
-import katex from "katex";
+import { renderMathHtml as renderFormula } from "@qingwu-ui/markdown/math";
 
 /** HTML 属性转义（data-latex 用于 markdown 解析回传源码） */
 export function escapeAttr(value: string): string {
@@ -28,13 +28,7 @@ export function renderMathHtml(latex: string, displayMode: boolean): string {
   if (!source.trim()) return "";
 
   try {
-    return katex.renderToString(source, {
-      displayMode,
-      throwOnError: false,
-      strict: "ignore",
-      trust: false,
-      output: "htmlAndMathml",
-    });
+    return renderFormula(source, displayMode);
   } catch {
     return `<span class="math-fallback">${escapeText(source)}</span>`;
   }
